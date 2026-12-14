@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARAU CARE · Pembentangan Reka Bentuk UI/UX</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230B2545'/%3E%3Cpath d='M24 36s-11-6.6-11-14.2A6 6 0 0 1 24 18.4a6 6 0 0 1 11 3.4C35 29.4 24 36 24 36z' fill='%2314A3A0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2545;--navy2:#1D4E89;--teal:#0E8C8A;--teal2:#14A3A0;--tealsoft:#E2F3F2;--sage:#8AA582;--sagesoft:#EEF4EC;--bg:#F6F8F9;--ink:#14243A;--muted:#5D6C7D;--line:#DCE4EA;--coral:#C8463F;--coralsoft:#FCECEA;--amber:#B9790F;--ambersoft:#FDF4E3;--blue:#3866B0;--bluesoft:#E8EFFA}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#E9EEF2;overflow:hidden}
+button{font-family:inherit}
+
+/* ---------- bar atas ---------- */
+.top{position:fixed;inset:0 0 auto 0;height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 18px;z-index:50}
+.top .lg{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);letter-spacing:.6px}
+.top .lg small{display:block;font-weight:600;color:var(--muted);letter-spacing:0;font-size:.72rem}
+.top .sp{flex:1}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:700;font-size:.82rem;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,37,69,.15)}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:.82rem;color:var(--navy);cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.tbtn:hover{border-color:var(--teal);color:var(--teal)}
+.tbtn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.tbtn.pri:hover{background:#0b7775;color:#fff}
+.zoomv{font-size:.78rem;color:var(--muted);min-width:44px;text-align:center;font-weight:700}
+
+/* ---------- mod kanvas ---------- */
+#canvas{position:fixed;inset:58px 0 0 0;overflow:hidden;cursor:grab;background-color:#E9EEF2;background-image:radial-gradient(#c9d3dc 1px,transparent 1px);background-size:24px 24px}
+#canvas.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+.cell{position:absolute}
+.cell .lbl{position:absolute;top:-110px;left:0;font-weight:800;font-size:56px;color:var(--navy);display:flex;gap:22px;align-items:center;white-space:nowrap}
+.cell .lbl i{font-style:normal;background:var(--navy);color:#fff;border-radius:14px;padding:4px 20px;font-size:46px}
+.cell .slide{box-shadow:0 18px 50px rgba(11,37,69,.16);cursor:zoom-in;transition:box-shadow .2s}
+.cell .slide:hover{box-shadow:0 0 0 6px var(--teal),0 18px 50px rgba(11,37,69,.2)}
+.hint{position:fixed;left:18px;bottom:16px;background:rgba(11,37,69,.9);color:#fff;font-size:.78rem;padding:9px 14px;border-radius:10px;z-index:40}
+.hint b{color:#7fd6d3}
+
+/* ---------- mod pembentangan ---------- */
+#stage{position:fixed;inset:0;background:#0a1626;display:none;z-index:100}
+body.present #stage{display:block}
+body.present .top,body.present #canvas,body.present .hint{display:none}
+#stage .holder{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+#stage .slide{box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#stage .slide.in{animation:sin .35s ease}
+@keyframes sin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pbar{position:absolute;left:0;top:0;height:4px;background:var(--teal2);transition:width .3s;z-index:3}
+.pctl{position:absolute;right:18px;bottom:16px;display:flex;gap:8px;align-items:center;z-index:3;opacity:.35;transition:opacity .2s}
+#stage:hover .pctl{opacity:1}
+.pctl button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}
+.pctl button:hover{background:rgba(255,255,255,.2)}
+.pctl span{color:#cfe0ee;font-weight:700;font-size:.85rem;min-width:64px;text-align:center}
+.notes{position:absolute;left:18px;right:220px;bottom:16px;background:rgba(255,255,255,.95);border-radius:12px;padding:14px 18px;font-size:.92rem;line-height:1.55;color:var(--ink);z-index:3;display:none;max-height:30vh;overflow:auto}
+.notes b{color:var(--teal)}
+body.shownotes .notes{display:block}
+.grid-ov{position:absolute;inset:0;background:rgba(10,22,38,.96);z-index:5;display:none;overflow:auto;padding:40px}
+.grid-ov.on{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px;align-content:start}
+.grid-ov .th{cursor:pointer;color:#cfe0ee;font-weight:700;font-size:.85rem}
+.grid-ov .th .box{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;position:relative;margin-bottom:8px;outline:3px solid transparent}
+.grid-ov .th.cur .box,.grid-ov .th:hover .box{outline-color:var(--teal2)}
+.grid-ov .th .box .slide{transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
+
+/* ================= SLAID ================= */
+.slide{width:1600px;height:900px;background:#fff;border-radius:18px;overflow:hidden;position:relative;padding:70px 90px}
+.slide .foot{position:absolute;left:90px;right:90px;bottom:30px;display:flex;justify-content:space-between;font-size:15px;color:#93a1b0;font-weight:600}
+.slide.dark .foot{color:rgba(255,255,255,.45)}
+.kick{font-size:17px;font-weight:800;letter-spacing:3px;color:var(--teal);text-transform:uppercase;margin-bottom:12px}
+.slide h2{font-size:52px;line-height:1.1;margin:0 0 18px;color:var(--navy);letter-spacing:-.5px}
+.slide h3{font-size:24px;margin:0 0 8px;color:var(--navy)}
+.lead{font-size:23px;line-height:1.55;color:var(--muted);margin:0 0 26px;max-width:1100px}
+.slide p{font-size:19px;line-height:1.55}
+.dark{background:linear-gradient(135deg,#0B2545 0%,#123a66 55%,#0E6F7A 100%);color:#fff}
+.dark h2,.dark h3{color:#fff}.dark .lead{color:rgba(255,255,255,.78)}.dark .kick{color:#7fd6d3}
+.row{display:flex;gap:40px}
+.col{flex:1;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+.card.soft{background:var(--bg);border-color:transparent}
+.card p{font-size:17px;color:var(--muted);margin:6px 0 0}
+.ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--tealsoft);color:var(--teal);margin-bottom:16px}
+.ic svg{width:28px;height:28px}
+.ic.coral{background:var(--coralsoft);color:var(--coral)}.ic.navy{background:#E3E9F2;color:var(--navy)}.ic.sage{background:var(--sagesoft);color:#5F7F58}.ic.amber{background:var(--ambersoft);color:var(--amber)}.ic.blue{background:var(--bluesoft);color:var(--blue)}
+ul.ck{list-style:none;padding:0;margin:0;display:grid;gap:13px}
+ul.ck li{font-size:19px;line-height:1.45;padding-left:36px;position:relative}
+ul.ck li:before{content:'';position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:var(--tealsoft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E8C8A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/14px no-repeat}
+.dark ul.ck li:before{background-color:rgba(255,255,255,.14)}
+ul.ck.sm li{font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:99px;font-size:14px;font-weight:700;background:var(--tealsoft);color:var(--teal)}
+.pill.navy{background:#E3E9F2;color:var(--navy)}.pill.amber{background:var(--ambersoft);color:var(--amber)}.pill.green{background:#E4F4EC;color:#23895A}.pill.blue{background:var(--bluesoft);color:var(--blue)}.pill.gray{background:#EEF0F2;color:#6E7884}.pill.coral{background:var(--coralsoft);color:var(--coral)}
+
+/* bingkai pelayar & telefon */
+.brow{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 22px 60px rgba(11,37,69,.22),0 0 0 1px rgba(11,37,69,.08);display:flex;flex-direction:column}
+.brow .bar{height:38px;background:#EEF2F5;display:flex;align-items:center;gap:7px;padding:0 14px;flex:none}
+.brow .bar i{width:11px;height:11px;border-radius:50%;background:#d3dbe2}
+.brow .bar i:nth-child(1){background:#f1756b}.brow .bar i:nth-child(2){background:#f5c04f}.brow .bar i:nth-child(3){background:#5fc87a}
+.brow .bar span{margin-left:12px;flex:1;height:24px;border-radius:7px;background:#fff;font-size:12.5px;color:#7a8896;display:flex;align-items:center;padding:0 12px;font-weight:600}
+.brow .vp{flex:1;overflow:hidden;position:relative}
+.brow .vp img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.brow.scroll .vp img{animation:pan 16s ease-in-out infinite alternate}
+@keyframes pan{0%,8%{object-position:50% 0}92%,100%{object-position:50% 100%}}
+.phone{width:290px;height:590px;border-radius:44px;background:#0B2545;padding:12px;box-shadow:0 26px 60px rgba(11,37,69,.3);position:relative;flex:none}
+.phone:before{content:'';position:absolute;top:20px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:12px;background:#0B2545;z-index:2}
+.phone .vp{width:100%;height:100%;border-radius:33px;overflow:hidden;background:#fff}
+.phone .vp img{width:128.3%;max-width:none;height:auto;display:block}
+.phone.scroll .vp img{animation:ppan 14s ease-in-out infinite alternate}
+@keyframes ppan{0%,8%{transform:none}92%,100%{transform:translateY(var(--sh,0px))}}
+
+/* penanda nota pada tangkapan */
+.callouts{display:grid;gap:14px}
+.co{display:flex;gap:14px;align-items:flex-start;font-size:17.5px;line-height:1.45}
+.co b{color:var(--navy)}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(14,140,138,.25);z-index:2}
+
+/* aliran */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .st{flex:1;background:var(--bg);border-radius:16px;padding:20px 18px;position:relative;text-align:center}
+.flow .st b{display:block;font-size:18px;color:var(--navy);margin-top:10px}
+.flow .st span{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.flow .ar{width:34px;flex:none;display:grid;place-items:center;color:var(--teal);font-size:26px;font-weight:800}
+.flow .st .n{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:inline-grid;place-items:center}
+
+/* sitemap */
+.sm{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:10px}
+.sm .h{background:var(--navy);color:#fff;border-radius:12px;padding:13px 16px;font-weight:800;font-size:18px;text-align:center}
+.sm .it{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:15.5px;font-weight:600;margin-top:9px;color:var(--ink)}
+.sm .it small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.root{display:flex;justify-content:center;margin-bottom:22px}
+.root div{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;font-weight:800;font-size:20px;padding:13px 34px;border-radius:14px}
+
+.sw{border-radius:16px;height:120px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;font-weight:800;font-size:18px}
+.sw small{font-weight:600;font-size:14px;opacity:.85}
+.big-n{font-size:64px;font-weight:800;color:var(--teal);line-height:1}
+.quote{font-size:30px;line-height:1.4;font-weight:700;color:#fff;max-width:1200px}
+.tagc{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="lg"><svg viewBox="0 0 48 48" width="36" height="36"><defs><linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2545"/><stop offset="1" stop-color="#1D4E89"/></linearGradient><linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14A3A0"/><stop offset="1" stop-color="#8AA582"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#la)"/><path d="M24 36s-11-6.6-11-14.2A6 6 0 0 1 24 18.4a6 6 0 0 1 11 3.4C35 29.4 24 36 24 36z" fill="url(#lb)"/><path d="M24 15c2.5-4 7-5 9.5-4.5-.5 3.5-3.5 6.5-9.5 6.5" fill="#8AA582"/><circle cx="24" cy="25" r="3.2" fill="#fff"/></svg>
+    <div>ARAU CARE<small>Pembentangan Reka Bentuk UI/UX · UPBK MRSM Arau</small></div></div>
+  <div class="sp"></div>
+  <button class="tbtn" id="zout" title="Zum keluar">−</button><span class="zoomv" id="zv">100%</span><button class="tbtn" id="zin" title="Zum masuk">+</button>
+  <button class="tbtn" id="fit" title="Muat semua (0)">Muat Semua</button>
+  <button class="tbtn" id="demo" title="Buka portal sebenar">↗ Buka Portal</button>
+  <button class="tbtn pri" id="play">▶ Mula Pembentangan</button>
+</div>
+
+<div id="canvas"><div id="world"></div></div>
+<div class="hint"><b>Seret</b> untuk gerak · <b>Roda tetikus</b> untuk zum · <b>Klik slaid</b> untuk bentang dari slaid itu · <b>P</b> mula pembentangan</div>
+
+<div id="stage">
+  <div class="pbar" id="pbar"></div>
+  <div class="holder" id="holder"></div>
+  <div class="notes" id="notes"></div>
+  <div class="pctl">
+    <button id="pn" title="Nota penyampai (N)">✎</button>
+    <button id="pg" title="Semua slaid (G)">▦</button>
+    <button id="pf" title="Skrin penuh (F)">⛶</button>
+    <button id="pp" title="Sebelum (←)">‹</button><span id="pc">1 / 1</span><button id="px" title="Seterusnya (→)">›</button>
+    <button id="pe" title="Keluar (Esc)">✕</button>
+  </div>
+  <div class="grid-ov" id="gov"></div>
+</div>
+
+<script>
+/* ---------- ikon ---------- */
+const P={cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',compass:'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',chart:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',mobile:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',grad:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>'};
+const ic=(n,c='')=>`<div class="ic ${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg></div>`;
+const IMG='assets/present/';
+const brow=(img,url,h,cls='')=>`<div class="brow ${cls}" style="height:${h}px"><div class="bar"><i></i><i></i><i></i><span>arau-care · ${url}</span></div><div class="vp"><img src="${IMG+img}.png" alt="" loading="lazy"></div></div>`;
+const phone=(img,cls="")=>`<div class="phone ${cls}"><div class="vp"><img src="${IMG+img}.png" alt="" onload="phSh(this)"></div></div>`;
+window.phSh=im=>{const v=im.parentNode;if(v.clientHeight)im.style.setProperty("--sh",-(im.clientHeight-v.clientHeight)+"px")};
+const co=(n,t,d)=>`<div class="co"><span class="num">${n}</span><div><b>${t}</b><br><span style="color:var(--muted)">${d}</span></div></div>`;
+const foot=(s)=>`<div class="foot"><span>ARAU CARE · Guiding Students, Empowering Futures</span><span>${s}</span></div>`;
+
+/* ---------- kandungan slaid ---------- */
+const S=[
+{t:'Muka Depan',dark:1,n:'Perkenalkan projek: portal ARAU CARE untuk UPBK MRSM Arau. Tekankan bahawa yang dipaparkan ialah <b>prototaip yang benar-benar berfungsi</b>, bukan lakaran.',h:`
+ <div class="row" style="height:100%;align-items:center;gap:60px">
+  <div style="flex:0 0 640px">
+   <div class="kick">UPBK MRSM Arau · Student Wellbeing &amp; Guidance Hub</div>
+   <h2 style="font-size:96px;margin-bottom:10px">ARAU CARE</h2>
+   <div style="font-size:22px;color:#7fd6d3;font-weight:700;margin-bottom:26px">Arau Counseling, Awareness, Resilience &amp; Empowerment</div>
+   <p class="lead" style="font-size:26px">Pembentangan reka bentuk UI/UX dan prototaip berfungsi portal kesejahteraan &amp; bimbingan pelajar.</p>
+   <div class="tagc"><span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Reka bentuk UI/UX</span><span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Prototaip berfungsi</span><span class="pill" style="background:rgba(255,255,255,.14);color:#fff">BM / EN</span></div>
+  </div>
+  <div style="flex:1">${brow('home','laman utama',640,'scroll')}</div>
+ </div>${foot('Disember 2026')}`},
+
+{t:'Latar Belakang & Objektif',n:'Terangkan masalah yang diselesaikan dan matlamat portal. Elakkan menyebut angka — semua statistik dalam portal dikira terus daripada data sebenar.',h:`
+ <div class="kick">01 · Latar Belakang</div><h2>Satu pusat digital untuk kesejahteraan pelajar</h2>
+ <p class="lead">ARAU CARE menghimpunkan maklumat, perkhidmatan kaunseling dan sumber psikoedukasi UPBK dalam satu portal yang selamat, mesra pelajar dan mudah dikemas kini.</p>
+ <div class="g4" style="margin-top:20px">
+  <div class="card">${ic('cal')}<h3>Tempahan sulit</h3><p>Pelajar menempah sesi kaunseling secara dalam talian dan menjejak status tempahan.</p></div>
+  <div class="card">${ic('phone','coral')}<h3>Bantuan segera</h3><p>Butang kecemasan di setiap halaman — tanpa perlu log masuk atau menunggu.</p></div>
+  <div class="card">${ic('smile','sage')}<h3>Kesejahteraan emosi</h3><p>Ruang EMORA untuk check-in emosi, relaksasi dan jurnal peribadi.</p></div>
+  <div class="card">${ic('edit','navy')}<h3>Mudah diurus</h3><p>Kaunselor & pentadbir mengurus kandungan, program dan laporan tanpa kod.</p></div>
+ </div>${foot('Latar belakang')}`},
+
+{t:'Pengguna Sasaran',n:'Tiga kumpulan pengguna, setiap satu dengan akses berbeza. Kawalan akses berasaskan peranan (RBAC) memastikan setiap pengguna hanya melihat apa yang perlu.',h:`
+ <div class="kick">02 · Pengguna</div><h2>Siapa yang menggunakan ARAU CARE?</h2>
+ <p class="lead">Reka bentuk dibina mengikut keperluan tiga kumpulan pengguna utama.</p>
+ <div class="g3">
+  <div class="card">${ic('globe','blue')}<h3>Pelawat</h3><span class="pill gray">Tanpa log masuk</span><ul class="ck sm" style="margin-top:18px"><li>Profil & perkhidmatan UPBK</li><li>Program & aktiviti</li><li>Sumber psikoedukasi</li><li>Ruang EMORA & Bantuan Segera</li></ul></div>
+  <div class="card">${ic('grad')}<h3>Pelajar</h3><span class="pill">Log masuk pelajar</span><ul class="ck sm" style="margin-top:18px"><li>Tempah sesi kaunseling (AVIS)</li><li>Semak status tempahan</li><li>Dashboard peribadi & jurnal</li><li>Ujian & perancangan kerjaya</li></ul></div>
+  <div class="card">${ic('shield','navy')}<h3>Admin / Kaunselor</h3><span class="pill navy">Log masuk kakitangan</span><ul class="ck sm" style="margin-top:18px"><li>Urus tempahan & rekod sesi sulit</li><li>Urus kandungan portal</li><li>Urus program & galeri</li><li>Laporan & analitik</li></ul></div>
+ </div>${foot('Pengguna sasaran')}`},
+
+{t:'Peta Laman',n:'Navigasi utama dipermudah kepada 5 menu supaya pelajar cepat jumpa apa yang dicari. Kawasan peribadi hanya muncul selepas log masuk.',h:`
+ <div class="kick">03 · Struktur Maklumat</div><h2>Peta laman & navigasi</h2>
+ <div class="root"><div>ARAU CARE · Laman Utama</div></div>
+ <div class="sm">
+  <div><div class="h">Tentang UPBK</div><div class="it">Profil UPBK<small>Visi, misi, organisasi, kaunselor</small></div><div class="it">Perkhidmatan Kaunseling<small>Jenis, prosedur, FAQ</small></div><div class="it">Hubungi Kami<small>Lokasi, waktu, borang</small></div></div>
+  <div><div class="h">Perkhidmatan</div><div class="it">AVIS – Tempahan Sesi<small>Tempah & semak status</small></div><div class="it">EMORA<small>Check-in emosi & relaksasi</small></div><div class="it">Pembimbing Rakan Sebaya<small>Sokongan rakan terlatih</small></div></div>
+  <div><div class="h">Pembangunan</div><div class="it">Diri & Sahsiah<small>Modul, kuiz, matlamat SMART</small></div><div class="it">Kerjaya & Hala Tuju<small>RIASEC, direktori, pelan</small></div><div class="it">Akademik<small>Teknik, jadual, Pomodoro</small></div></div>
+  <div><div class="h">Sumber</div><div class="it">Info & Psikoedukasi<small>Artikel, infografik, video</small></div><div class="it">Program & Aktiviti<small>Takwim & kalendar</small></div><div class="it">Pencapaian & Galeri<small>Galeri & pengiktirafan</small></div></div>
+  <div><div class="h" style="background:var(--teal)">Kawasan Log Masuk</div><div class="it">Dashboard Pelajar<small>Temu janji, mood, notifikasi</small></div><div class="it">Dashboard Kaunselor<small>Permohonan, jadual, rekod sulit</small></div><div class="it">Admin Dashboard<small>CMS, pengguna, laporan</small></div></div>
+ </div>${foot('Peta laman')}`},
+
+{t:'Identiti Visual',n:'Warna navy memberi rasa profesional dan dipercayai; teal & sage memberi rasa tenang. Fon Plus Jakarta Sans moden dan mudah dibaca.',h:`
+ <div class="kick">04 · Identiti Visual</div><h2>Tenang, profesional & mesra pelajar</h2>
+ <div class="row" style="margin-top:24px;gap:50px">
+  <div class="col">
+   <h3>Palet warna</h3>
+   <div class="g3" style="margin-top:14px">
+    <div class="sw" style="background:#0B2545">Navy<small>#0B2545 · utama</small></div>
+    <div class="sw" style="background:#0E8C8A">Teal<small>#0E8C8A · tindakan</small></div>
+    <div class="sw" style="background:#8AA582">Sage<small>#8AA582 · tenang</small></div>
+    <div class="sw" style="background:#F6F8F9;color:var(--navy);border:1px solid var(--line)">Light Grey<small>#F6F8F9 · latar</small></div>
+    <div class="sw" style="background:#fff;color:var(--navy);border:1px solid var(--line)">Putih<small>#FFFFFF · kad</small></div>
+    <div class="sw" style="background:#C8463F">Coral<small>#C8463F · kecemasan</small></div>
+   </div>
+  </div>
+  <div class="col">
+   <h3>Tipografi</h3>
+   <div class="card soft" style="margin-top:14px"><div style="font-size:56px;font-weight:800;color:var(--navy);line-height:1">Aa</div><div style="font-size:22px;font-weight:700;margin-top:10px">Plus Jakarta Sans</div><p style="color:var(--muted);margin:4px 0 0;font-size:16px">Tajuk 800 · Subtajuk 700 · Teks 400–500</p></div>
+   <h3 style="margin-top:26px">Komponen</h3>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:center">
+    <span style="background:var(--teal);color:#fff;padding:12px 20px;border-radius:10px;font-weight:700">Tempah Sesi</span>
+    <span style="background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-weight:700">Log Masuk</span>
+    <span style="background:var(--coral);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700">● Bantuan Segera</span>
+   </div>
+   <div class="tagc" style="margin-top:14px"><span class="pill amber">Menunggu Pengesahan</span><span class="pill green">Diluluskan</span><span class="pill blue">Dijadualkan Semula</span><span class="pill navy">Selesai</span><span class="pill gray">Dibatalkan</span></div>
+  </div>
+ </div>${foot('Identiti visual')}`},
+
+{t:'Header & Navigasi',n:'Tunjukkan elemen header satu persatu. Butang Bantuan Segera sentiasa kelihatan di bucu kanan bawah setiap halaman.',h:`
+ <div class="kick">05 · Header & Navigasi</div><h2>Navigasi jelas, tindakan utama sentiasa di depan</h2>
+ <div style="position:relative;margin-top:16px">${brow("home","header",340)}
+  <div class="pin" style="left:1310px;top:46px">1</div><div class="pin" style="left:610px;top:112px">2</div><div class="pin" style="left:897px;top:112px">3</div><div class="pin" style="left:1033px;top:112px">4</div></div>
+ <div class="g2" style="margin-top:34px;gap:18px 50px">
+  ${co(1,'Pilihan bahasa BM / EN','Seluruh antara muka boleh ditukar ke Bahasa Inggeris; pilihan disimpan.')}
+  ${co(2,'Menu utama 5 kategori','Menu lungsur dengan penerangan ringkas setiap halaman.')}
+  ${co(3,'Carian','Butang carian di header untuk mencari kandungan portal.')}
+  ${co(4,'Tempah Sesi Kaunseling','Butang tindakan utama sentiasa kelihatan; header melekat semasa skrol.')}
+ </div>${foot('Header & navigasi')}`},
+
+{t:'Laman Utama',n:'Laman utama bergerak (skrol automatik) untuk menunjukkan susunan penuh. Semua angka "dalam angka" dikira automatik daripada data sistem.',h:`
+ <div class="row" style="gap:56px;height:100%">
+  <div style="flex:0 0 520px">
+   <div class="kick">06 · Laman Utama</div><h2>Semua yang pelajar perlukan, di satu tempat</h2>
+   <ul class="ck" style="margin-top:22px">
+    <li>Hero dengan tagline & butang tindakan utama</li>
+    <li>Slider pengumuman — diurus oleh admin</li>
+    <li>Akses Pantas ke 8 perkhidmatan utama</li>
+    <li>Pengguna portal: Pelawat, Pelajar, Admin/Kaunselor</li>
+    <li>EMORA check-in emosi terus dari laman utama</li>
+    <li>Program akan datang & bahan psikoedukasi terkini</li>
+    <li>"ARAU CARE dalam angka" — dikira automatik</li>
+   </ul>
+  </div>
+  <div style="flex:1;margin:-20px 0 40px">${brow('home','laman utama',780,'scroll')}</div>
+ </div>${foot('Laman utama')}`},
+
+{t:'Profil & Perkhidmatan',n:'Kandungan halaman ini diurus melalui CMS. Teks dalam kurungan [ ] ialah ruang untuk maklumat rasmi yang akan dibekalkan oleh UPBK.',h:`
+ <div class="kick">07 · Tentang UPBK</div><h2>Profil UPBK & perkhidmatan kaunseling</h2>
+ <div class="g2" style="margin-top:20px;gap:36px">
+  <div>${brow('profil','profil UPBK',470)}<h3 style="margin-top:20px">Profil UPBK</h3><p style="color:var(--muted);margin:0;font-size:17px">Pengenalan, visi & misi, piagam pelanggan, carta organisasi, profil kaunselor dan waktu operasi.</p></div>
+  <div>${brow('perkhidmatan','perkhidmatan',470)}<h3 style="margin-top:20px">Perkhidmatan Kaunseling</h3><p style="color:var(--muted);margin:0;font-size:17px">10 jenis perkhidmatan, prosedur 6 langkah dan soalan lazim (FAQ).</p></div>
+ </div>${foot('Tentang UPBK')}`},
+
+{t:'AVIS · Aliran Tempahan',n:'Demo langsung: log masuk sebagai pelajar, isi borang, kemudian log masuk sebagai kaunselor untuk luluskan. Pelajar terima notifikasi.',h:`
+ <div class="kick">08 · AVIS – Arau Virtual Intervention System</div><h2>Tempahan sesi kaunseling dalam talian</h2>
+ <div class="flow" style="margin:22px 0 30px">
+  <div class="st"><span class="n">1</span><b>Log masuk</b><span>ID pelajar</span></div><div class="ar">›</div>
+  <div class="st"><span class="n">2</span><b>Isi borang</b><span>Perkhidmatan, kaunselor, tarikh, masa, tujuan</span></div><div class="ar">›</div>
+  <div class="st"><span class="n">3</span><b>Menunggu</b><span>Kaunselor dimaklumkan automatik</span></div><div class="ar">›</div>
+  <div class="st"><span class="n">4</span><b>Diluluskan</b><span>atau dijadualkan semula</span></div><div class="ar">›</div>
+  <div class="st"><span class="n">5</span><b>Sesi & susulan</b><span>Rekod sulit & maklum balas</span></div>
+ </div>
+ <div class="g2" style="gap:36px">${brow('avis-tempah','avis · tempah sesi',420)}${brow('avis-saya','avis · tempahan saya',420)}</div>
+ ${foot('AVIS')}`},
+
+{t:'Bantuan Segera',dark:1,n:'Butang merah ini wujud di setiap halaman. Pelajar tidak perlu log masuk — semua kaunselor menerima notifikasi serta-merta dan boleh "ambil kes".',h:`
+ <div class="kick">09 · Bantuan Segera</div><h2>Bantuan tanpa menunggu</h2>
+ <p class="lead">Untuk situasi mendesak, pelajar tidak perlu melalui tempahan biasa.</p>
+ <div class="row" style="gap:50px;margin-top:30px;align-items:center">
+  <div class="col">
+   <div class="flow" style="gap:0">
+    <div class="st" style="background:rgba(255,255,255,.1)"><span class="n" style="background:var(--coral)">1</span><b style="color:#fff">Tekan butang merah</b><span style="color:rgba(255,255,255,.7)">Ada di setiap halaman</span></div><div class="ar" style="color:#7fd6d3">›</div>
+    <div class="st" style="background:rgba(255,255,255,.1)"><span class="n" style="background:var(--coral)">2</span><b style="color:#fff">Hantar mesej ringkas</b><span style="color:rgba(255,255,255,.7)">Tanpa log masuk</span></div><div class="ar" style="color:#7fd6d3">›</div>
+    <div class="st" style="background:rgba(255,255,255,.1)"><span class="n" style="background:var(--coral)">3</span><b style="color:#fff">Semua kaunselor dimaklumkan</b><span style="color:rgba(255,255,255,.7)">Seorang ambil kes</span></div>
+   </div>
+   <ul class="ck" style="margin-top:36px"><li>Paparan talian kecemasan 999 & talian kaunselor bertugas</li><li>Pilihan tahap keperluan: "hari ini" atau "dalam bahaya sekarang"</li><li>Laporan agregat masa respons untuk pengurusan</li></ul>
+  </div>
+  <div style="flex:0 0 420px;display:grid;place-items:center">
+   <div style="background:#C8463F;color:#fff;font-weight:800;font-size:34px;padding:26px 44px;border-radius:99px;box-shadow:0 0 0 18px rgba(200,70,63,.2),0 0 0 36px rgba(200,70,63,.1)">● Bantuan Segera</div>
+  </div>
+ </div>${foot('Bantuan segera')}`},
+
+{t:'EMORA',n:'EMORA bukan alat diagnosis. Jika pelajar kerap memilih emosi negatif, sistem mencadangkan untuk berjumpa kaunselor.',h:`
+ <div class="row" style="gap:56px;height:100%">
+  <div style="flex:1;margin:-20px 0 40px">${brow('emora','emora',780,'scroll')}</div>
+  <div style="flex:0 0 520px">
+   <div class="kick">10 · EMORA – Emotional Wellness Space</div><h2>Ruang tenang untuk menjaga emosi</h2>
+   <ul class="ck" style="margin-top:22px">
+    <li>Check-in emosi dengan intensiti & nota</li>
+    <li>Mood tracker peribadi</li>
+    <li>Teknik pernafasan berpandu (4-4-4-4, 4-7-8)</li>
+    <li>Grounding 5-4-3-2-1 & kata-kata motivasi</li>
+    <li>Self-care corner & jurnal emosi peribadi</li>
+    <li>Cadangan berjumpa kaunselor bila perlu</li>
+   </ul>
+   <div class="card soft" style="margin-top:26px;padding:18px 22px"><b style="color:var(--navy)">Privasi:</b> <span style="color:var(--muted)">rekod emosi hanya boleh dilihat oleh pelajar sendiri. Laporan pentadbir adalah agregat tanpa nama.</span></div>
+  </div>
+ </div>${foot('EMORA')}`},
+
+{t:'Pembangunan Diri & Kerjaya',n:'Semua kuiz memberi keputusan serta-merta dan boleh disimpan ke dashboard pelajar.',h:`
+ <div class="kick">11 · Pembangunan</div><h2>Diri, kerjaya & akademik</h2>
+ <div class="row" style="gap:44px;margin-top:20px">
+  <div style="flex:1.25">${brow('kerjaya','kerjaya & hala tuju',560)}</div>
+  <div class="col" style="display:grid;gap:18px;align-content:start">
+   <div class="card" style="padding:20px 24px;display:flex;gap:18px">${ic('compass')}<div><h3>Kerjaya & Hala Tuju</h3><p>Inventori RIASEC 30 item, direktori kerjaya, kuiz kesediaan & pelan kerjaya individu.</p></div></div>
+   <div class="card" style="padding:20px 24px;display:flex;gap:18px">${ic('user','sage')}<div><h3>Diri & Sahsiah</h3><p>Kuiz penilaian kendiri, cabaran mingguan & pembina matlamat SMART.</p></div></div>
+   <div class="card" style="padding:20px 24px;display:flex;gap:18px">${ic('clock','amber')}<div><h3>Akademik</h3><p>Jadual belajar kendiri, pemasa Pomodoro & kuiz kemahiran belajar.</p></div></div>
+  </div>
+ </div>${foot('Pembangunan')}`},
+
+{t:'Program, Sumber & Galeri',n:'Program dipaparkan dalam 4 paparan: kad, kalendar bulanan, takwim tahunan dan statistik. Galeri hanya memaparkan media yang ada kebenaran penerbitan.',h:`
+ <div class="kick">12 · Sumber</div><h2>Program, psikoedukasi & galeri</h2>
+ <div class="g2" style="margin-top:20px;gap:36px">
+  <div>${brow('program','program & aktiviti',470)}<h3 style="margin-top:20px">Program & Aktiviti</h3><p style="color:var(--muted);margin:0;font-size:17px">Kad program, kalendar bulanan, takwim tahunan & statistik penyertaan.</p></div>
+  <div>${brow('sumber','info & psikoedukasi',470)}<h3 style="margin-top:20px">Info & Psikoedukasi</h3><p style="color:var(--muted);margin:0;font-size:17px">Artikel, infografik, video & e-buku dengan carian dan penapis topik.</p></div>
+ </div>${foot('Sumber')}`},
+
+{t:'Dashboard Pelajar',n:'Selepas log masuk, pelajar nampak ringkasan peribadi: temu janji, mood terkini, keputusan kuiz dan notifikasi.',h:`
+ <div class="row" style="gap:56px;height:100%">
+  <div style="flex:0 0 480px">
+   <div class="kick">13 · Pelajar</div><h2>Dashboard peribadi pelajar</h2>
+   <div class="callouts" style="margin-top:26px">
+    ${co(1,'Temu janji akan datang','Status setiap tempahan dengan warna yang jelas.')}
+    ${co(2,'Mood terkini','Ringkasan check-in EMORA.')}
+    ${co(3,'Keputusan kuiz & pelan kerjaya','Semua hasil penilaian di satu tempat.')}
+    ${co(4,'Notifikasi','Kelulusan, penjadualan semula & balasan pertanyaan.')}
+   </div>
+  </div>
+  <div style="flex:1;margin:-10px 0 50px">${brow('pelajar-dash','dashboard saya',760)}</div>
+ </div>${foot('Dashboard pelajar')}`},
+
+{t:'Dashboard Kaunselor',n:'Rekod sesi disulitkan (AES-GCM) dengan kunci daripada kata laluan kaunselor sendiri — pentadbir laman web pun tidak boleh membacanya.',h:`
+ <div class="kick">14 · Kaunselor</div><h2>Urus permohonan, jadual & rekod sesi sulit</h2>
+ <div class="g2" style="margin-top:20px;gap:36px">
+  <div>${brow('kaunselor','dashboard kaunselor',460)}<h3 style="margin-top:20px">Ringkasan harian</h3><p style="color:var(--muted);margin:0;font-size:17px">Permohonan menunggu, sesi hari ini, jadual 7 hari & permintaan bantuan segera.</p></div>
+  <div>${brow('kaunselor-mohon','permohonan AVIS',460)}<h3 style="margin-top:20px">Tindakan permohonan</h3><p style="color:var(--muted);margin:0;font-size:17px">Luluskan, jadual semula, rujuk, tanda selesai — dengan rekod sesi yang disulitkan.</p></div>
+ </div>${foot('Dashboard kaunselor')}`},
+
+{t:'Admin & Pengurusan Kandungan',n:'Semua kandungan boleh dikemas kini tanpa kod. Aliran kerja penerbitan: Draf → Menunggu Semakan → Diterbitkan.',h:`
+ <div class="kick">15 · Admin</div><h2>Pengurusan kandungan tanpa kod</h2>
+ <div class="row" style="gap:44px;margin-top:20px">
+  <div style="flex:1.25">${brow('admin','admin dashboard',560)}</div>
+  <div class="col">
+   <ul class="ck">
+    <li>Kandungan halaman (dengan versi BM & EN)</li>
+    <li>Pengumuman, program, galeri & pencapaian</li>
+    <li>Bahan psikoedukasi dengan aliran kelulusan</li>
+    <li>Pengguna & peranan (RBAC)</li>
+    <li>Slot & ketersediaan kaunselor</li>
+    <li>Pertanyaan awam & balasan</li>
+    <li>Log aktiviti, tetapan sistem, backup & pemulihan data</li>
+   </ul>
+  </div>
+ </div>${foot('Admin')}`},
+
+{t:'Laporan & Analitik',n:'Laporan boleh ditapis mengikut tarikh, dicetak / disimpan sebagai PDF, dan dieksport ke CSV. Semua data sensitif dipaparkan secara agregat.',h:`
+ <div class="row" style="gap:56px;height:100%">
+  <div style="flex:1;margin:-10px 0 50px">${brow('admin-laporan','laporan & analitik',760)}</div>
+  <div style="flex:0 0 480px">
+   <div class="kick">16 · Laporan</div><h2>Laporan untuk keputusan pengurusan</h2>
+   <ul class="ck" style="margin-top:22px">
+    <li>Tempahan AVIS</li><li>Program & aktiviti</li><li>EMORA (agregat tanpa nama)</li><li>Bantuan segera & masa respons</li><li>Pertanyaan & maklum balas sesi</li><li>Penggunaan portal</li>
+   </ul>
+   <div class="tagc" style="margin-top:26px"><span class="pill">Penapis tarikh</span><span class="pill navy">Cetak / PDF</span><span class="pill green">Eksport CSV</span></div>
+  </div>
+ </div>${foot('Laporan')}`},
+
+{t:'Responsif',n:'Reka bentuk mengutamakan telefon kerana kebanyakan pelajar mengakses melalui telefon. Menu bertukar menjadi laci, borang menjadi satu lajur.',h:`
+ <div class="kick">17 · Responsif</div><h2>Mesra telefon pintar</h2>
+ <p class="lead">Susun atur menyesuaikan diri dengan saiz skrin — telefon, tablet dan komputer.</p>
+ <div style="display:flex;justify-content:center;gap:70px;margin-top:6px">
+  <div style="text-align:center">${phone('m-home','scroll')}<b style="display:block;margin-top:16px;color:var(--navy);font-size:18px">Laman Utama</b></div>
+  <div style="text-align:center">${phone('m-avis','scroll')}<b style="display:block;margin-top:16px;color:var(--navy);font-size:18px">Borang AVIS</b></div>
+  <div style="text-align:center">${phone('m-emora','scroll')}<b style="display:block;margin-top:16px;color:var(--navy);font-size:18px">EMORA</b></div>
+ </div>`},
+
+{t:'Dwibahasa BM / EN',n:'Klik BM atau EN di bucu kanan atas. Antara muka diterjemah sepenuhnya; kandungan rasmi dipaparkan dalam BM sehingga versi EN diisi oleh admin.',h:`
+ <div class="kick">18 · Bahasa</div><h2>Bahasa Malaysia & English</h2>
+ <p class="lead">Satu klik untuk menukar bahasa. Menu, butang, borang & mesej sistem diterjemah; kandungan rasmi boleh diisi dalam dua bahasa melalui CMS.</p>
+ <div class="g2" style="gap:36px">
+  <div>${brow('home','BM',440)}<div style="margin-top:14px"><span class="pill navy">BM · bahasa lalai</span></div></div>
+  <div>${brow('home-en','EN',440)}<div style="margin-top:14px"><span class="pill">EN · English</span></div></div>
+ </div>${foot('Dwibahasa')}`},
+
+{t:'Keselamatan & Privasi',n:'Kerahsiaan maklumat kaunseling ialah keutamaan. Rekod sesi sulit diasingkan sepenuhnya daripada data pentadbiran am.',h:`
+ <div class="kick">19 · Keselamatan</div><h2>Kerahsiaan sebagai keutamaan</h2>
+ <div class="g3" style="margin-top:26px">
+  <div class="card">${ic('lock','navy')}<h3>Rekod sesi disulitkan</h3><p>Penyulitan AES-GCM; hanya kaunselor berkaitan boleh membaca — bukan pentadbir laman web.</p></div>
+  <div class="card">${ic('shield')}<h3>Kawalan akses (RBAC)</h3><p>Setiap peranan hanya melihat data yang dibenarkan, dengan matriks kebenaran yang jelas.</p></div>
+  <div class="card">${ic('user','amber')}<h3>Perlindungan akaun</h3><p>Kata laluan di-hash, akaun dikunci selepas cubaan gagal & sesi tamat apabila tidak aktif.</p></div>
+  <div class="card">${ic('chart','sage')}<h3>Statistik agregat</h3><p>Laporan EMORA & tempahan tanpa identiti pelajar.</p></div>
+  <div class="card">${ic('heart','coral')}<h3>Kebenaran media</h3><p>Gambar & nama pelajar hanya dipaparkan selepas kebenaran penerbitan ditanda.</p></div>
+  <div class="card">${ic('file','blue')}<h3>Log aktiviti</h3><p>Setiap tindakan penting direkod untuk audit.</p></div>
+ </div>${foot('Keselamatan & privasi')}`},
+
+{t:'Status & Langkah Seterusnya',n:'Berterus terang: prototaip kini menyimpan data dalam pelayar. Untuk kegunaan rasmi berbilang peranti, data perlu dipindah ke pelayan.',h:`
+ <div class="kick">20 · Status Projek</div><h2>Status & langkah seterusnya</h2>
+ <div class="g3" style="margin-top:26px">
+  <div class="card" style="border-top:6px solid #23895A"><span class="pill green">Siap</span><ul class="ck sm" style="margin-top:18px"><li>Semua halaman & menu berfungsi</li><li>AVIS, EMORA, Bantuan Segera</li><li>Dashboard pelajar, kaunselor & admin</li><li>CMS, laporan & backup data</li><li>Responsif & dwibahasa BM / EN</li></ul></div>
+  <div class="card" style="border-top:6px solid var(--amber)"><span class="pill amber">Perlukan input UPBK</span><ul class="ck sm" style="margin-top:18px"><li>Alamat, telefon, e-mel & waktu operasi rasmi</li><li>Visi, misi & sejarah unit</li><li>Nama & profil pegawai / kaunselor</li><li>Logo rasmi & gambar (dengan kebenaran)</li><li>Teks versi Bahasa Inggeris (jika perlu)</li></ul></div>
+  <div class="card" style="border-top:6px solid var(--blue)"><span class="pill blue">Cadangan fasa seterusnya</span><ul class="ck sm" style="margin-top:18px"><li>Pangkalan data pelayan (akses berbilang peranti)</li><li>Notifikasi e-mel / SMS automatik</li><li>Pengehosan & domain rasmi dengan HTTPS</li><li>Latihan pentadbir & kaunselor</li><li>Ujian penerimaan pengguna (UAT)</li></ul></div>
+ </div>${foot('Status projek')}`},
+
+{t:'Terima Kasih',dark:1,n:'Tamatkan dengan demo langsung portal (butang "Buka Portal" di bar atas) dan sesi soal jawab.',h:`
+ <div style="height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+  <svg viewBox="0 0 48 48" width="110" height="110"><rect width="48" height="48" rx="12" fill="rgba(255,255,255,.12)"/><path d="M24 36s-11-6.6-11-14.2A6 6 0 0 1 24 18.4a6 6 0 0 1 11 3.4C35 29.4 24 36 24 36z" fill="#14A3A0"/><path d="M24 15c2.5-4 7-5 9.5-4.5-.5 3.5-3.5 6.5-9.5 6.5" fill="#8AA582"/><circle cx="24" cy="25" r="3.2" fill="#fff"/></svg>
+  <h2 style="font-size:84px;margin:26px 0 10px">Terima Kasih</h2>
+  <div class="quote" style="color:#7fd6d3">Guiding Students, Empowering Futures.</div>
+  <p class="lead" style="margin-top:30px">Demo langsung & sesi soal jawab</p>
+  <div class="tagc" style="justify-content:center"><span class="pill" style="background:rgba(255,255,255,.14);color:#fff">ARAU CARE · UPBK MRSM Arau</span></div>
+ </div>`}
+];
+
+/* ---------- binaan ---------- */
+const slideHTML=(s,i)=>`<div class="slide ${s.dark?'dark':''}" data-i="${i}">${s.h}</div>`;
+const world=document.getElementById('world'),canvas=document.getElementById('canvas');
+const COLS=6,W=1600,H=900,GX=200,GY=260;
+world.innerHTML=S.map((s,i)=>{const c=i%COLS,r=Math.floor(i/COLS);return `<div class="cell" style="left:${c*(W+GX)}px;top:${r*(H+GY)}px"><div class="lbl"><i>${String(i+1).padStart(2,'0')}</i>${s.t}</div>${slideHTML(s,i)}</div>`}).join('');
+const WW=COLS*(W+GX)-GX,WH=Math.ceil(S.length/COLS)*(H+GY)-GY;
+
+/* ---------- pan & zum ---------- */
+let z=.2,ox=0,oy=0;
+const apply=()=>{world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;document.getElementById('zv').textContent=Math.round(z*100)+'%'};
+const fit=()=>{const r=canvas.getBoundingClientRect();z=Math.min((r.width-120)/WW,(r.height-160)/WH);ox=(r.width-WW*z)/2;oy=(r.height-WH*z)/2+30;apply()};
+const zoomAt=(f,cx,cy)=>{const nz=Math.min(1.5,Math.max(.05,z*f));ox=cx-(cx-ox)*nz/z;oy=cy-(cy-oy)*nz/z;z=nz;apply()};
+canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();if(e.ctrlKey||Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&!e.shiftKey)zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top);else{ox-=e.deltaX;oy-=e.deltaY;apply()}},{passive:false});
+let drag=null,moved=0;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};moved=0;canvas.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));ox=drag.ox+dx;oy=drag.oy+dy;apply()});
+addEventListener('pointerup',e=>{if(!drag)return;canvas.classList.remove('drag');const t=e.target.closest&&e.target.closest('.cell .slide');drag=null;if(t&&moved<6)present(+t.dataset.i)});
+document.getElementById('zin').onclick=()=>{const r=canvas.getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2)};
+document.getElementById('zout').onclick=()=>{const r=canvas.getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2)};
+document.getElementById('fit').onclick=fit;
+document.getElementById('demo').onclick=()=>window.open('index.html','_blank');
+
+/* ---------- pembentangan ---------- */
+const stage=document.getElementById('stage'),holder=document.getElementById('holder');
+let cur=0;
+const scaleStage=()=>{const s=Math.min(innerWidth/W,innerHeight/H)*.94;holder.style.transform=`scale(${s}) translate(-50%,-50%)`};
+function show(i){cur=Math.max(0,Math.min(S.length-1,i));holder.innerHTML=slideHTML(S[cur],cur);holder.firstChild.classList.add('in');
+  document.getElementById('pc').textContent=`${cur+1} / ${S.length}`;document.getElementById('pbar').style.width=((cur+1)/S.length*100)+'%';
+  document.getElementById('notes').innerHTML=`<b>Nota penyampai · ${S[cur].t}</b><br>${S[cur].n||'—'}`;
+  history.replaceState(null,'','#s='+(cur+1));gov.querySelectorAll('.th').forEach((t,k)=>t.classList.toggle('cur',k===cur))}
+function present(i=0){document.body.classList.add('present');scaleStage();show(i)}
+function exitP(){document.body.classList.remove('present');gov.classList.remove('on');if(document.fullscreenElement)document.exitFullscreen();history.replaceState(null,'',location.pathname)}
+const gov=document.getElementById('gov');
+gov.innerHTML=S.map((s,i)=>`<div class="th" data-i="${i}"><div class="box">${slideHTML(s,i)}</div>${String(i+1).padStart(2,'0')} · ${s.t}</div>`).join('');
+const scaleThumbs=()=>gov.querySelectorAll('.th .box').forEach(b=>{b.firstChild.style.transform=`scale(${b.clientWidth/W})`});
+gov.addEventListener('click',e=>{const t=e.target.closest('.th');if(t){gov.classList.remove('on');show(+t.dataset.i)}});
+const toggleGrid=()=>{gov.classList.toggle('on');if(gov.classList.contains('on'))requestAnimationFrame(scaleThumbs)};
+const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+document.getElementById('play').onclick=()=>present(0);
+document.getElementById('pp').onclick=()=>show(cur-1);
+document.getElementById('px').onclick=()=>show(cur+1);
+document.getElementById('pe').onclick=exitP;
+document.getElementById('pf').onclick=fs;
+document.getElementById('pg').onclick=toggleGrid;
+document.getElementById('pn').onclick=()=>document.body.classList.toggle('shownotes');
+holder.addEventListener('click',e=>{if(e.target.closest('a,button'))return;const r=holder.getBoundingClientRect();show(e.clientX<r.left+r.width*.3?cur-1:cur+1)});
+addEventListener('keydown',e=>{
+  if(!document.body.classList.contains('present')){if(e.key==='p'||e.key==='P'||e.key==='F5'){e.preventDefault();present(0)}else if(e.key==='0')fit();return}
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();show(cur+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();show(cur-1)}
+  else if(k==='Home')show(0);else if(k==='End')show(S.length-1);
+  else if(k==='Escape'){if(gov.classList.contains('on'))gov.classList.remove('on');else if(!document.fullscreenElement)exitP()}
+  else if(k==='f'||k==='F')fs();else if(k==='g'||k==='G')toggleGrid();else if(k==='n'||k==='N')document.body.classList.toggle('shownotes');
+});
+addEventListener('resize',()=>{scaleStage();if(gov.classList.contains('on'))scaleThumbs()});
+fit();
+const m=location.hash.match(/s=(\d+)/);if(m)present(+m[1]-1);
+</script>
+</body>
+</html>

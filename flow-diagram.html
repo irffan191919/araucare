@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARAU CARE · Flow Canvas UI/UX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B2545; --navy2:#13315C; --navy3:#1D4E89;
+  --teal:#0E8C8A; --teal2:#14A3A0; --tealsoft:#E2F3F2;
+  --sage:#8AA582; --sage2:#6F8E68; --sagesoft:#EEF4EC;
+  --white:#fff; --bg:#F4F7F8; --ink:#14243A; --muted:#5D6C7D; --line:#D8E1E7;
+  --coral:#C8463F; --coralsoft:#FCECEA; --amber:#C98A1E; --ambersoft:#FDF4E3;
+  --blue:#3866B0; --bluesoft:#E8EFFA; --green:#23895A; --greensoft:#E4F4EC; --gray:#7C8794; --graysoft:#EEF0F2;
+  --shadow:0 1px 2px rgba(11,37,69,.06),0 6px 18px rgba(11,37,69,.08);
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--ink);background:var(--bg)}
+button{font-family:inherit}
+/* ---------- Top bar ---------- */
+.top{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--navy);color:#fff;z-index:30}
+.logo{display:flex;align-items:center;gap:10px}
+.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--teal2),var(--sage));display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:.5px;color:#fff}
+.brand b{display:block;font-size:15px;letter-spacing:.6px}
+.brand span{display:block;font-size:11px;opacity:.75}
+.top .spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:0 10px;height:36px;width:260px}
+.search input{background:none;border:0;outline:0;color:#fff;font:inherit;font-size:13px;width:100%}
+.search input::placeholder{color:rgba(255,255,255,.6)}
+.tag{font-size:11px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
+.hamb{display:none;background:none;border:0;color:#fff;cursor:pointer;padding:6px}
+/* ---------- Sidebar ---------- */
+.side{position:fixed;top:60px;bottom:0;left:0;width:272px;background:#fff;border-right:1px solid var(--line);z-index:20;display:flex;flex-direction:column}
+.side h4{margin:16px 18px 8px;font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+.views{list-style:none;margin:0;padding:0 10px;overflow:auto;flex:1}
+.views li{display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:2px;border:1px solid transparent}
+.views li:hover{background:var(--bg)}
+.views li.on{background:var(--tealsoft);border-color:#bfe3e1}
+.views .vn{flex:none;width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.views li.on .vn{background:var(--teal)}
+.views b{display:block;font-size:13px;line-height:1.3}
+.views small{display:block;font-size:11px;color:var(--muted);line-height:1.35;margin-top:2px}
+.sidefoot{padding:12px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.5;background:var(--sagesoft)}
+.sidefoot b{color:var(--sage2)}
+/* ---------- Canvas ---------- */
+.canvas{position:fixed;top:60px;left:272px;right:0;bottom:0;overflow:hidden;cursor:grab;
+  background-color:var(--bg);background-image:radial-gradient(#C7D2DB 1.1px,transparent 1.1px);touch-action:none}
+.canvas.panning{cursor:grabbing}
+.canvas.nogrid{background-image:none}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.layer{position:absolute;left:0;top:0}
+.vhead{position:absolute;left:24px;top:18px;z-index:5;pointer-events:none;max-width:560px}
+.vhead .k{font-size:11px;letter-spacing:1.4px;color:var(--teal);font-weight:700;text-transform:uppercase}
+.vhead h1{margin:2px 0 4px;font-size:22px;color:var(--navy)}
+.vhead p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+/* groups / lanes */
+.group{position:absolute;border-radius:18px;border:1.5px dashed var(--line);background:rgba(255,255,255,.45)}
+.group .gl{position:absolute;left:16px;top:-12px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.group.lane{border-style:solid;border-radius:14px}
+.group.lane .gl{left:-1px;top:-1px;border-radius:14px 0 12px 0;padding:8px 14px}
+.group.g-coral{background:rgba(252,236,234,.55);border-color:#efc3bf}.group.g-coral .gl{color:var(--coral);border-color:#efc3bf}
+.group.g-teal{background:rgba(226,243,242,.5);border-color:#bfe3e1}.group.g-teal .gl{color:var(--teal);border-color:#bfe3e1}
+.group.g-sage{background:rgba(238,244,236,.7);border-color:#cddcc8}.group.g-sage .gl{color:var(--sage2);border-color:#cddcc8}
+.group.g-navy{background:rgba(11,37,69,.05);border-color:#b7c3d3}.group.g-navy .gl{color:var(--navy);border-color:#b7c3d3}
+.group.g-blue{background:rgba(232,239,250,.6);border-color:#c5d4ee}.group.g-blue .gl{color:var(--blue);border-color:#c5d4ee}
+/* nodes */
+.node{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;cursor:pointer;user-select:none;transition:box-shadow .15s,opacity .2s,outline-color .15s;outline:3px solid transparent;outline-offset:2px}
+.node:hover{box-shadow:0 2px 4px rgba(11,37,69,.08),0 12px 28px rgba(11,37,69,.14)}
+.node.sel{outline-color:var(--teal2)}
+.node.dim{opacity:.28}
+.node.hit{outline-color:var(--amber)}
+.node.dragging{cursor:grabbing;z-index:10}
+.nh{display:flex;align-items:flex-start;gap:10px}
+.ic{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--tealsoft);color:var(--teal)}
+.ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nt{min-width:0;flex:1}
+.kick{font-size:9.5px;font-weight:700;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase}
+.ttl{font-size:14px;font-weight:700;line-height:1.3;color:var(--navy)}
+.num{flex:none;font-size:11px;font-weight:800;color:var(--teal);background:var(--tealsoft);border-radius:7px;padding:3px 7px}
+.sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.items{list-style:none;margin:8px 0 0;padding:0;font-size:12px;line-height:1.35}
+.items li{position:relative;padding:3px 0 3px 14px;color:#33465c}
+.items li:before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--teal2)}
+.items li.more{color:var(--teal);font-weight:600}
+.items li.more:before{display:none}
+/* types */
+.t-start,.t-end{border-radius:999px;padding:10px 18px 10px 10px;background:var(--navy);border-color:var(--navy)}
+.t-start .ttl,.t-end .ttl{color:#fff}.t-start .kick,.t-end .kick{color:rgba(255,255,255,.65)}
+.t-start .ic,.t-end .ic{background:rgba(255,255,255,.14);color:#fff;border-radius:50%}
+.t-end{background:#fff;border:2px solid var(--navy)}
+.t-end .ttl{color:var(--navy)}.t-end .kick{color:var(--muted)}.t-end .ic{background:var(--navy);color:#fff}
+.t-page{border-left:4px solid var(--teal)}
+.t-process{background:var(--tealsoft);border-color:#bfe3e1}
+.t-process .ic{background:#fff}
+.t-decision{border:1.5px dashed var(--amber);background:var(--ambersoft)}
+.t-decision .ic{background:#fff;color:var(--amber);transform:rotate(45deg);border-radius:6px}
+.t-decision .ic svg{transform:rotate(-45deg)}
+.t-decision .kick{color:var(--amber)}
+.t-system{background:var(--sagesoft);border-color:#cddcc8}
+.t-system .ic{background:#fff;color:var(--sage2)}.t-system .kick{color:var(--sage2)}
+.t-system .items li:before{background:var(--sage)}
+.t-secure{background:var(--navy);border-color:var(--navy)}
+.t-secure .ttl{color:#fff}.t-secure .kick{color:#8fd3d0}.t-secure .sub,.t-secure .items li{color:#c9d6e6}
+.t-secure .ic{background:rgba(255,255,255,.12);color:#8fd3d0}
+.t-alert{background:var(--coralsoft);border:1.5px solid #e9b1ac}
+.t-alert .ic{background:var(--coral);color:#fff}.t-alert .kick{color:var(--coral)}
+.t-alert .items li:before{background:var(--coral)}
+.t-note{background:#FFFDF6;border:1.5px dashed #d9cfa8;box-shadow:none}
+.t-note .ic{background:#f5eed4;color:#8a7a3a}
+.t-group{background:var(--navy2);border-color:var(--navy2)}
+.t-group .ttl{color:#fff}.t-group .kick{color:#8fd3d0}.t-group .sub{color:#c9d6e6}
+.t-group .ic{background:rgba(255,255,255,.12);color:#fff}
+.t-group.locked{background:#3b2f4a;border-color:#3b2f4a}
+.t-home{background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);border:0;color:#fff;padding:16px 18px}
+.t-home .ttl{color:#fff;font-size:17px}.t-home .kick{color:#8fd3d0}.t-home .sub{color:#c9d6e6}
+.t-home .ic{background:var(--teal2);color:#fff;width:40px;height:40px}
+.t-home .items li{color:#e1e9f2}.t-home .items li:before{background:#8fd3d0}
+.t-module{border-top:4px solid var(--teal)}
+.t-module.m-sage{border-top-color:var(--sage)}.t-module.m-sage .ic{background:var(--sagesoft);color:var(--sage2)}
+.t-module.m-navy{border-top-color:var(--navy3)}.t-module.m-navy .ic{background:#e6ecf4;color:var(--navy3)}
+.t-module.m-coral{border-top-color:var(--coral)}
+.t-status{border-radius:999px;padding:9px 18px 9px 9px}
+.t-start,.t-end,.t-status{width:max-content;max-width:280px}
+.t-status .ic{border-radius:50%}
+.s-pending{background:var(--ambersoft);border-color:#ecd29f}.s-pending .ic{background:var(--amber);color:#fff}.s-pending .kick{color:var(--amber)}
+.s-approved{background:var(--greensoft);border-color:#b5dfc9}.s-approved .ic{background:var(--green);color:#fff}.s-approved .kick{color:var(--green)}
+.s-resched{background:var(--bluesoft);border-color:#c5d4ee}.s-resched .ic{background:var(--blue);color:#fff}.s-resched .kick{color:var(--blue)}
+.s-done{background:var(--navy);border-color:var(--navy)}.s-done .ic{background:var(--teal2);color:#fff}.s-done .ttl{color:#fff}.s-done .kick{color:#8fd3d0}.s-done .sub{color:#c9d6e6}
+.s-cancel{background:var(--graysoft);border-color:#d3d8de}.s-cancel .ic{background:var(--gray);color:#fff}
+/* edges */
+.edge{fill:none;stroke-width:2;transition:opacity .2s,stroke-width .15s}
+.edge.dash{stroke-dasharray:6 6}
+.edge.dim{opacity:.12}
+.edge.hl{stroke-width:3.2}
+.elabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;color:var(--muted);pointer-events:none;transition:opacity .2s}
+.elabel.dim{opacity:.15}
+/* floating UI */
+.float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:8}
+.toolbar{left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px}
+.toolbar button{border:0;background:none;height:34px;min-width:34px;padding:0 9px;border-radius:9px;cursor:pointer;color:var(--navy);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.toolbar button:hover{background:var(--bg)}
+.toolbar button.on{background:var(--tealsoft);color:var(--teal)}
+.toolbar svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toolbar .zl{min-width:52px;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.legend{left:18px;bottom:18px;padding:12px 14px;font-size:11px;width:212px}
+.legend h5{margin:0 0 8px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.legend .row{display:flex;align-items:center;gap:8px;margin:5px 0;color:#33465c}
+.sw{width:22px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
+.ln{width:22px;height:0;border-top:2px solid;flex:none}
+.legend.hide .body{display:none}
+.legend h5{cursor:pointer;display:flex;justify-content:space-between}
+.mini{right:18px;bottom:18px;width:210px;height:138px;overflow:hidden;cursor:pointer}
+.mini svg{width:100%;height:100%;display:block}
+.hint{right:18px;top:16px;padding:8px 12px;font-size:11px;color:var(--muted);display:flex;gap:12px}
+.hint kbd{font-family:inherit;font-size:10px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--navy)}
+/* detail panel */
+.panel{position:fixed;top:72px;right:12px;bottom:12px;width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(11,37,69,.18);z-index:25;transform:translateX(380px);transition:transform .25s ease;display:flex;flex-direction:column}
+.panel.open{transform:none}
+.panel .ph{padding:18px 18px 14px;border-bottom:1px solid var(--line);position:relative}
+.panel .x{position:absolute;right:12px;top:12px;border:0;background:var(--bg);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;color:var(--muted)}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--tealsoft);color:var(--teal)}
+.panel h2{margin:10px 0 6px;font-size:18px;color:var(--navy);padding-right:30px}
+.panel .pb{padding:14px 18px;overflow:auto;flex:1;font-size:13px;line-height:1.55}
+.panel .pb h6{margin:16px 0 6px;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.panel .pb ul{margin:0;padding-left:18px}
+.panel .pb li{margin:3px 0}
+.conn{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;margin:5px 0;cursor:pointer;font-size:12.5px}
+.conn:hover{background:var(--bg)}
+.conn em{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:auto;text-align:right}
+.conn .d{font-weight:700;color:var(--teal)}
+/* responsive */
+@media (max-width:900px){
+  .side{transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .canvas{left:0}
+  .hamb{display:block}
+  .search{width:160px}
+  .tag,.hint,.mini{display:none}
+  .legend{display:none}
+  .panel{width:auto;left:12px;top:auto;height:55%}
+  .panel{transform:translateY(110%)}
+  .panel.open{transform:none}
+  .vhead{max-width:80%}
+  .vhead h1{font-size:18px}
+}
+@media (max-width:560px){.brand span{display:none}.search{width:120px}}
+@media print{
+  .top,.side,.float,.panel{display:none!important}
+  .canvas{left:0;top:0;background:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="hamb" id="hamb" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="logo">
+    <div class="mark">AC</div>
+    <div class="brand"><b>ARAU CARE</b><span>Flow Canvas UI/UX · Student Wellbeing &amp; Guidance Hub</span></div>
+  </div>
+  <div class="spacer"></div>
+  <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Cari nod dalam paparan…" autocomplete="off"></label>
+  <a class="tag" href="carta-alir-detail.html" style="color:#fff;text-decoration:none;font-weight:600">↗ Carta Alir Terperinci</a>
+</header>
+
+<aside class="side" id="side">
+  <h4>Paparan Aliran</h4>
+  <ul class="views" id="views"></ul>
+  <div class="sidefoot"><b>Nota data rasmi:</b> Nama pegawai, nombor telefon, e-mel, alamat, statistik dan pencapaian hendaklah diisi menggunakan maklumat rasmi yang dibekalkan oleh MRSM Arau. Kanvas ini hanya memaparkan aliran &amp; struktur.</div>
+</aside>
+
+<main class="canvas" id="canvas">
+  <div class="vhead" id="vhead"></div>
+  <div class="world" id="world">
+    <div class="layer" id="groups"></div>
+    <svg id="edges"><defs id="defs"></defs><g id="paths"></g></svg>
+    <div class="layer" id="labels"></div>
+    <div class="layer" id="nodes"></div>
+  </div>
+
+  <div class="float hint"><span><kbd>Seret</kbd> pan / alih nod</span><span><kbd>Roda</kbd> zum</span><span><kbd>F</kbd> muat skrin</span></div>
+
+  <div class="float legend" id="legend">
+    <h5 id="legT">Petunjuk <span>–</span></h5>
+    <div class="body">
+      <div class="row"><span class="sw" style="background:var(--navy);border-radius:99px"></span>Mula / Tamat</div>
+      <div class="row"><span class="sw" style="border-left:4px solid var(--teal)"></span>Halaman / Skrin</div>
+      <div class="row"><span class="sw" style="background:var(--tealsoft);border-color:#bfe3e1"></span>Proses / Tindakan</div>
+      <div class="row"><span class="sw" style="background:var(--ambersoft);border:1.5px dashed var(--amber)"></span>Keputusan</div>
+      <div class="row"><span class="sw" style="background:var(--sagesoft);border-color:#cddcc8"></span>Sistem automatik</div>
+      <div class="row"><span class="sw" style="background:var(--navy)"></span>Sulit / akses terkawal</div>
+      <div class="row"><span class="sw" style="background:var(--coralsoft);border-color:#e9b1ac"></span>Bantuan segera / krisis</div>
+      <div class="row"><span class="ln" style="border-color:#7D8FA3"></span>Aliran utama</div>
+      <div class="row"><span class="ln" style="border-color:#7D8FA3;border-top-style:dashed"></span>Pilihan / rujukan</div>
+    </div>
+  </div>
+
+  <div class="float toolbar" id="toolbar">
+    <button id="zOut" title="Zum keluar (-)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <span class="zl" id="zl">100%</span>
+    <button id="zIn" title="Zum masuk (+)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <span class="sep"></span>
+    <button id="fit" title="Muat skrin (F)"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>Muat</button>
+    <button id="grid" class="on" title="Grid"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="18" cy="18" r="1"/></svg></button>
+    <button id="reset" title="Set semula susun atur nod"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Set Semula</button>
+    <button id="print" title="Cetak / simpan PDF"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Cetak</button>
+  </div>
+
+  <div class="float mini" id="mini"><svg id="miniSvg"></svg></div>
+</main>
+
+<aside class="panel" id="panel">
+  <div class="ph">
+    <button class="x" id="pClose" aria-label="Tutup">×</button>
+    <span class="badge" id="pBadge"></span>
+    <h2 id="pTitle"></h2>
+    <div id="pSub" style="font-size:13px;color:var(--muted);line-height:1.5"></div>
+  </div>
+  <div class="pb" id="pBody"></div>
+</aside>
+
+<script>
+/* =========================================================
+   ICONS (stroke icons, 24x24)
+   ========================================================= */
+const I = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.6c2.2.6 3.5 2.4 3.5 5.4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>',
+  heart:'<path d="M12 20.5s-8-5.2-8-11A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8 2.8c0 5.8-8 11-8 11z"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  shield:'<path d="M12 21.5s8-3.8 8-10V5l-8-3-8 3v6.5c0 6.2 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  bell:'<path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 3 8.5 3 8.5H3s3-2 3-8.5"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  form:'<rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8.5 11h7M8.5 15h7M8.5 18.5h4"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  award:'<circle cx="12" cy="8.5" r="5.5"/><path d="M8.5 13 7 22l5-3 5 3-1.5-9"/>',
+  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m22 6.5-10 7-10-7"/>',
+  file:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M9 13h6M9 17h6"/>',
+  image:'<rect x="3" y="3.5" width="18" height="17" rx="2"/><circle cx="8.5" cy="9" r="1.8"/><path d="m21 15.5-5-5L5 20.5"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  spark:'<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  db:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  grad:'<path d="M22 9.5 12 4.5 2 9.5l10 5z"/><path d="M6 11.5v5c3 3 9 3 12 0v-5"/>',
+  layout:'<rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v11.5"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5v.7"/><path d="M12 17h.01"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  wind:'<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+  tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M15.5 7.5l3 3M18.5 4.5l2 2"/>',
+  palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2a5.6 5.6 0 0 0 5.4-5.6C22 6 17.5 2 12 2z"/>',
+  filter:'<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+};
+const ico = n => `<svg viewBox="0 0 24 24">${I[n]||I.info}</svg>`;
+
+const KICK = {start:'Mula',end:'Tamat',page:'Halaman / Skrin',process:'Proses',decision:'Keputusan',system:'Sistem automatik',
+  secure:'Sulit · Terkawal',alert:'Bantuan segera',status:'Status',group:'Kategori menu',module:'Modul',home:'Halaman utama',note:'Nota'};
+const DEF_ICON = {start:'play',end:'flag',page:'layout',process:'refresh',decision:'help',system:'bell',secure:'lock',alert:'phone',status:'clock',group:'grid',module:'file',home:'home',note:'edit'};
+const ST_ICON = {pending:'clock',approved:'check',resched:'cal',done:'award',cancel:'x'};
+
+/* =========================================================
+   VIEW DATA
+   ========================================================= */
+const MOD = (num,title,icon,items,cls) => ({t:'module',num,title,icon,items,max:4,cls});
+const VIEWS = [
+/* ---------------- 1. SITEMAP ---------------- */
+{ id:'sitemap', title:'Peta Laman & Seni Bina Maklumat', short:'Struktur keseluruhan portal: Home + 14 modul',
+  desc:'Struktur navigasi ARAU CARE mengikut kategori menu. Klik mana-mana modul untuk melihat senarai kandungan penuh.',
+  groups:[],
+  nodes:[
+    {id:'home',t:'home',x:660,y:0,w:340,title:'01 · Home — ARAU CARE',sub:'Arau Counseling, Awareness, Resilience & Empowerment · "Guiding Students, Empowering Futures"',
+      items:['Banner & slider pengumuman','Kad akses pantas (AVIS, EMORA, Kerjaya…)','Butang Bantuan Segera','Program & pengumuman terkini','Menu navigasi utama']},
+    {id:'glob',t:'note',x:250,y:30,w:270,title:'Komponen Global',icon:'grid',items:['Menu navigasi responsif','Butang Bantuan Segera terapung','Carian portal','Footer: hubungi & media sosial rasmi']},
+    {id:'ds',t:'note',x:1140,y:30,w:280,title:'Sistem Reka Bentuk (Bah. 13)',icon:'palette',
+      items:['Warna: navy, teal, putih, sage green','Tipografi jelas & mudah dibaca','Ikon konsisten setiap kategori','Responsif: telefon, tablet, komputer','Aksesibiliti (kontras, saiz teks, alt text)','Logo & identiti visual rasmi']},
+
+    {id:'g1',t:'group',x:0,y:330,w:300,title:'Tentang UPBK',icon:'info',sub:'Maklumat unit & perkhidmatan'},
+    {id:'g2',t:'group',x:340,y:330,w:300,title:'Bantuan & Kesejahteraan',icon:'heart',sub:'Tempahan, emosi & psikoedukasi'},
+    {id:'g3',t:'group',x:680,y:330,w:300,title:'Pembangunan Pelajar',icon:'grad',sub:'Sahsiah, kerjaya & akademik'},
+    {id:'g4',t:'group',x:1020,y:330,w:300,title:'Komuniti & Program',icon:'users',sub:'PRS, aktiviti & pencapaian'},
+    {id:'g5',t:'group',cls:'locked',x:1360,y:330,w:300,title:'Pentadbiran',icon:'lock',sub:'Akses terhad · log masuk diperlukan'},
+
+    {id:'m2',x:44,y:460,w:256,...MOD('02','Profil UPBK','info',['Pengenalan & latar belakang','Sejarah penubuhan','Visi & misi','Matlamat & objektif','Piagam pelanggan','Carta organisasi UPBK','Profil & biodata ringkas kaunselor','Peranan & tanggungjawab kaunselor','Fungsi & skop perkhidmatan','Waktu operasi','Lokasi bilik kaunseling','Etika & prinsip kerahsiaan'])},
+    {id:'m3',x:44,y:690,w:256,...MOD('03','Perkhidmatan Kaunseling','msg',['Pengenalan perkhidmatan','Kaunseling individu','Kaunseling kelompok','Bimbingan akademik','Bimbingan kerjaya','Bimbingan pembangunan diri','Konsultasi ibu bapa & guru','Intervensi psikososial','Sokongan emosi','Pengurusan konflik','Bantuan situasi krisis','Prosedur mendapatkan perkhidmatan','Soalan lazim (FAQ)'])},
+    {id:'m13',x:44,y:920,w:256,...MOD('13','Hubungi Kami','mail',['Nama rasmi unit','Alamat MRSM Arau','Lokasi bilik kaunseling','Nombor telefon rasmi','E-mel rasmi','Waktu operasi','Peta lokasi','Borang pertanyaan','Saluran komunikasi rasmi','Pautan media sosial rasmi','Maklumat bantuan & sokongan','Panduan menghubungi kaunselor'])},
+
+    {id:'m4',x:384,y:460,w:256,...MOD('04','AVIS – Tempahan Sesi','cal',['Borang tempahan dalam talian','Pilih perkhidmatan & kaunselor','Pilih tarikh & masa','Tujuan & catatan ringkas','Notifikasi kepada kaunselor','Pengesahan / jadual semula','Semakan status tempahan','Pindaan / pembatalan','Sejarah tempahan','Dashboard kaunselor','Statistik tempahan & sesi','Saluran bantuan segera'])},
+    {id:'m5',x:384,y:690,w:256,...MOD('05','EMORA – Wellness Space','smile',['Pengenalan EMORA','Kesedaran kesihatan mental','Emotional Check-in','Mood Tracker','Teknik mengenali emosi','Teknik regulasi emosi','Pengurusan stres','Pengurusan kebimbangan','Pernafasan & relaksasi','Refleksi kendiri','Self-care Corner','Jurnal emosi','Kata-kata motivasi','Video & infografik','Panduan bantuan profesional'],'m-sage')},
+    {id:'m11',x:384,y:920,w:256,...MOD('11','Info & Sumber Psikoedukasi','book',['Artikel kesihatan mental','Pengurusan emosi','Pengurusan stres','Kesedaran & pencegahan buli','Pengurusan konflik','Kemahiran interpersonal','Hubungan kekeluargaan','Kemahiran membuat keputusan','Keselamatan digital','Penggunaan media sosial','Psikologi remaja','Infografik pendidikan','Video psikoedukasi','Poster kesedaran','E-buku & bahan bacaan','Pautan agensi sokongan profesional','Carian ikut kategori topik'],'m-sage')},
+
+    {id:'m6',x:724,y:460,w:256,...MOD('06','Pembangunan Diri & Sahsiah','spark',['Pembinaan jati diri','Pembangunan karakter','Kemahiran kepimpinan','Kemahiran komunikasi','Pengurusan masa','Membuat keputusan','Menyelesaikan masalah','Keyakinan diri','Disiplin kendiri','Kemahiran sosial','Nilai murni & etika','Motivasi & inspirasi','Aktiviti potensi diri','Modul latihan kendiri','Kuiz penilaian kendiri'])},
+    {id:'m7',x:724,y:690,w:256,...MOD('07','Kerjaya & Hala Tuju','compass',['Pengenalan perancangan kerjaya','Inventori minat RIASEC','Personaliti & potensi diri','Maklumat bidang kerjaya','Profesion masa hadapan','Laluan selepas SPM','Universiti tempatan & luar negara','Pilihan program pengajian','Biasiswa & tajaan','Persediaan temu duga','Penulisan resume','Kemahiran kebolehpasaran','Kerjaya STEM','Kerjaya digital & teknologi','Kuiz eksplorasi kerjaya','Perancangan kerjaya individu'])},
+    {id:'m10',x:724,y:920,w:256,...MOD('10','Akademik & Kemahiran Belajar','book',['Teknik belajar berkesan','Teknik membaca pantas','Mengingat & menghafal','Pengurusan masa belajar','Jadual belajar kendiri','Nota & peta minda','Strategi peperiksaan','Persediaan mental peperiksaan','Pengurusan tekanan akademik','Motivasi kecemerlangan','Belajar secara berkumpulan','Pengurusan gangguan digital','Penetapan matlamat akademik','Video & infografik','Kuiz kemahiran belajar'])},
+
+    {id:'m8',x:1064,y:460,w:256,...MOD('08','Pembimbing Rakan Sebaya','users',['Pengenalan PRS','Sejarah & latar belakang','Visi & misi','Matlamat & objektif','Peranan & tanggungjawab','Etika & kerahsiaan','Carta organisasi PRS','Senarai ahli (ikut kebenaran)','Aktiviti & program','Latihan & kemahiran','Kemahiran komunikasi','Mendengar secara aktif','Kemahiran membantu rakan','Program mentor rakan sebaya','Galeri aktiviti','Pencapaian & pengiktirafan'])},
+    {id:'m9',x:1064,y:690,w:256,...MOD('09','Program & Aktiviti','cal',['Takwim tahunan UPBK','Kalendar aktiviti bulanan','Program orientasi','Pembangunan sahsiah','Motivasi & kecemerlangan','Kesejahteraan emosi','Pencegahan buli','Pembangunan kerjaya','Kepimpinan pelajar','Program PRS','Intervensi & psikososial','Keibubapaan','Kolaborasi agensi luar','Poster & hebahan','Objektif, sasaran, tarikh & tempat','Gambar & video','Laporan pelaksanaan','Impak & keberhasilan','Statistik penyertaan','Carian & tapis: tahun/bulan/kategori/status'])},
+    {id:'m12',x:1064,y:920,w:256,...MOD('12','Pencapaian & Galeri','award',['Pencapaian unit','Anugerah & pengiktirafan','Pencapaian program','Kejayaan PRS','Penglibatan pelajar','Galeri gambar','Galeri video','Dokumentasi ikut tahun','Kerjasama strategik','Testimoni (dengan kebenaran)','Infografik tahunan','Sorotan aktiviti & kejayaan','Tapis ikut tahun & jenis program'])},
+
+    {id:'m14',x:1404,y:460,w:256,...MOD('14','Admin Dashboard','chart',['Login pentadbir','Akaun pengguna','Kandungan website','Tempahan AVIS','Jadual kaunselor','Status temu janji','Takwim program','Poster & pengumuman','Galeri gambar & video','Artikel psikoedukasi','Statistik website','Statistik kaunseling','Statistik program','Laporan tahunan UPBK','Eksport laporan','Akses ikut peranan','Log aktiviti pentadbir','Backup & keselamatan data'],'m-navy')},
+    {id:'m15',x:1404,y:690,w:256,...MOD('15','Dokumentasi Projek','file',['Kertas kerja pembangunan','Objektif portal','Rasional & justifikasi','Pelan pelaksanaan','Carta alir pembangunan','Struktur sitemap','Manual pengguna','Manual pentadbir','Panduan penggunaan AVIS','Dokumentasi teknikal','Rekod penyelenggaraan','Laporan kemajuan','Laporan penilaian keberkesanan','Cadangan penambahbaikan','Pelan kesinambungan','Susun ikut kategori, tarikh & versi'],'m-navy')}
+  ],
+  edges:[
+    ['home','g1',{fs:'b',ts:'t'}],['home','g2',{fs:'b',ts:'t'}],['home','g3',{fs:'b',ts:'t'}],['home','g4',{fs:'b',ts:'t'}],['home','g5',{fs:'b',ts:'t',st:'secure'}],
+    ['home','glob',{st:'dash',fs:'l',ts:'r'}],['home','ds',{st:'dash',fs:'r',ts:'l',label:'diterapkan'}],
+    ['g1','m2',{st:'tree'}],['g1','m3',{st:'tree'}],['g1','m13',{st:'tree'}],
+    ['g2','m4',{st:'tree'}],['g2','m5',{st:'tree'}],['g2','m11',{st:'tree'}],
+    ['g3','m6',{st:'tree'}],['g3','m7',{st:'tree'}],['g3','m10',{st:'tree'}],
+    ['g4','m8',{st:'tree'}],['g4','m9',{st:'tree'}],['g4','m12',{st:'tree'}],
+    ['g5','m14',{st:'tree'}],['g5','m15',{st:'tree'}]
+  ]},
+
+/* ---------------- 2. AVIS STUDENT FLOW ---------------- */
+{ id:'avis', title:'AVIS — Aliran Tempahan Sesi (Pelajar)', short:'Swimlane pelajar · sistem · kaunselor + bantuan segera',
+  desc:'Dari keperluan pelajar hingga sesi selesai. Saluran Bantuan Segera memintas tempahan biasa untuk situasi krisis.',
+  groups:[
+    {x:-140,y:-360,w:3260,h:280,label:'Saluran Bantuan Segera',cls:'lane g-coral'},
+    {x:-140,y:-60,w:3260,h:320,label:'Pelajar',cls:'lane g-teal'},
+    {x:-140,y:280,w:3260,h:300,label:'Sistem AVIS',cls:'lane g-sage'},
+    {x:-140,y:600,w:3260,h:300,label:'Kaunselor',cls:'lane g-navy'}
+  ],
+  nodes:[
+    {id:'p1',t:'start',x:-60,y:30,title:'Pelajar perlukan sokongan'},
+    {id:'p2',t:'decision',x:250,y:10,w:210,title:'Kecemasan / krisis?',sub:'Keselamatan diri atau orang lain terancam'},
+    {id:'c1',t:'alert',x:250,y:-300,w:250,title:'Saluran Bantuan Segera',items:['Butang Bantuan Segera di setiap halaman','Talian kaunselor bertugas (no. rasmi UPBK)','Walk-in ke bilik kaunseling','Talian sokongan agensi rasmi']},
+    {id:'c2',t:'alert',x:600,y:-270,w:230,title:'Kaunselor bertugas bertindak segera',sub:'Tanpa perlu menunggu tempahan biasa'},
+    {id:'c3',t:'alert',x:930,y:-300,w:240,title:'Protokol Krisis',items:['Penilaian risiko','Maklum pengurusan & penjaga','Rujukan agensi profesional']},
+    {id:'c4',t:'end',x:1270,y:-250,title:'Pelajar selamat · susulan'},
+    {id:'p3',t:'page',x:540,y:10,w:210,title:'Log Masuk AVIS',sub:'ID pelajar + kata laluan · sesi selamat (HTTPS)',icon:'key'},
+    {id:'p4',t:'page',x:820,y:-30,w:240,title:'Borang Tempahan',icon:'form',items:['Nama & maklumat asas','Tingkatan & kelas','Jenis perkhidmatan','Kaunselor pilihan (jika sesuai)','Tarikh & masa (slot tersedia)','Tujuan permohonan','Catatan ringkas']},
+    {id:'p5',t:'process',x:1130,y:10,w:210,title:'Semak & Akuan Kerahsiaan',icon:'shield',sub:'Pelajar faham hak & prinsip kerahsiaan'},
+    {id:'p6',t:'process',x:1410,y:20,w:190,title:'Hantar Permohonan',icon:'send'},
+    {id:'p7',t:'page',x:2000,y:10,w:210,title:'Semak Status Tempahan',icon:'search',sub:'Dashboard pelajar · notifikasi'},
+    {id:'p8',t:'decision',x:2290,y:10,w:200,title:'Setuju slot baharu?',sub:'Jika dijadualkan semula'},
+    {id:'p10',t:'process',x:2000,y:150,w:210,title:'Pinda / Batal Temu Janji',icon:'edit',sub:'Dalam tempoh yang ditetapkan UPBK'},
+    {id:'p9',t:'process',x:2580,y:20,w:180,title:'Hadir Sesi',icon:'users'},
+    {id:'p11',t:'end',x:2850,y:30,title:'Sejarah Tempahan'},
+
+    {id:'s1',t:'status',s:'pending',x:1390,y:330,title:'Menunggu Pengesahan'},
+    {id:'s2',t:'system',x:1700,y:320,w:210,title:'Notifikasi kepada Kaunselor',sub:'Dalam sistem + e-mel rasmi'},
+    {id:'sa',t:'status',s:'approved',x:2290,y:330,title:'Diluluskan'},
+    {id:'sr',t:'status',s:'resched',x:2000,y:460,title:'Dijadualkan Semula'},
+    {id:'sc',t:'status',s:'cancel',x:1700,y:470,title:'Dibatalkan'},
+    {id:'sd',t:'status',s:'done',x:2850,y:330,title:'Selesai'},
+    {id:'s3',t:'system',x:2580,y:450,w:210,title:'Peringatan Sesi',sub:'Notifikasi automatik sebelum tarikh sesi'},
+
+    {id:'k1',t:'page',x:1700,y:660,w:210,title:'Dashboard Kaunselor',icon:'chart',sub:'Senarai permohonan baharu'},
+    {id:'k2',t:'decision',x:2000,y:660,w:210,title:'Slot & keperluan sesuai?'},
+    {id:'k3',t:'process',x:2580,y:670,w:190,title:'Jalankan Sesi',icon:'msg'},
+    {id:'k4',t:'secure',x:2850,y:650,w:220,title:'Rekod Sesi Sulit',sub:'Disulitkan · akses kaunselor bertanggungjawab sahaja'}
+  ],
+  edges:[
+    ['p1','p2'],['p2','p3',{label:'Tidak',st:'yes'}],['p2','c1',{label:'Ya',st:'alert',fs:'t',ts:'b'}],
+    ['c1','c2',{st:'alert'}],['c2','c3',{st:'alert',label:'Risiko tinggi'}],['c3','c4',{st:'alert'}],['c2','c4',{st:'dash',label:'Stabil',fs:'t',ts:'t'}],
+    ['p3','p4'],['p4','p5'],['p5','p6'],['p6','s1',{label:'status awal',fs:'b',ts:'t'}],['s1','s2'],['s2','k1',{fs:'b',ts:'t'}],
+    ['k1','k2'],['k2','sa',{label:'Ya · sahkan',st:'yes',fs:'r',ts:'b'}],['k2','sr',{label:'Tidak · cadang slot lain',st:'no',fs:'t',ts:'b'}],
+    ['sr','p7',{st:'dash',label:'notifikasi',fs:'t',ts:'b',off:-40}],['sa','p7',{st:'dash',label:'notifikasi',fs:'t',ts:'b',off:40}],
+    ['p7','p8'],['p8','sa',{label:'Ya',st:'yes',fs:'b',ts:'t'}],['p8','p10',{label:'Tidak',st:'no',fs:'b',ts:'r'}],
+    ['p10','sc',{label:'Batal',st:'no',fs:'b',ts:'t'}],['p10','s1',{st:'dash',label:'Pinda → semakan semula',fs:'l',ts:'t'}],
+    ['sa','s3'],['s3','p9',{st:'dash',fs:'t',ts:'b'}],['p9','k3',{st:'dash',fs:'b',ts:'t',off:-30}],['k3','k4'],['k4','sd',{label:'Tanda selesai',fs:'t',ts:'b'}],['sd','p11',{fs:'t',ts:'b'}],
+    ['c4','p7',{st:'dash',label:'Sesi susulan dalam AVIS',fs:'r',ts:'t'}]
+  ]},
+
+/* ---------------- 3. STATUS LIFECYCLE ---------------- */
+{ id:'status', title:'Kitaran Status Tempahan AVIS', short:'Menunggu → Diluluskan / Dijadualkan Semula → Selesai',
+  desc:'Peralihan status yang dibenarkan. Setiap perubahan status menghantar notifikasi dan direkodkan dalam log.',
+  groups:[{x:240,y:-40,w:1040,h:540,label:'Status aktif',cls:'g-teal'}],
+  nodes:[
+    {id:'st0',t:'start',x:-60,y:205,title:'Permohonan dihantar'},
+    {id:'st1',t:'status',s:'pending',x:300,y:200,title:'Menunggu Pengesahan',sub:'Belum disemak kaunselor'},
+    {id:'st2',t:'status',s:'approved',x:680,y:40,title:'Diluluskan',sub:'Tarikh & masa disahkan'},
+    {id:'st3',t:'status',s:'resched',x:680,y:360,title:'Dijadualkan Semula',sub:'Slot baharu dicadangkan'},
+    {id:'st4',t:'status',s:'done',x:1060,y:40,title:'Selesai',sub:'Sesi telah dijalankan'},
+    {id:'st5',t:'status',s:'cancel',x:1060,y:360,title:'Dibatalkan',sub:'Oleh pelajar / kaunselor'},
+    {id:'st6',t:'end',x:1400,y:205,title:'Sejarah Tempahan'},
+    {id:'rule',t:'note',x:300,y:560,w:420,title:'Peraturan Status',icon:'list',items:['Notifikasi automatik setiap kali status berubah','Pindaan / pembatalan dibenarkan dalam tempoh yang ditetapkan UPBK','Pelajar hanya melihat status tempahan sendiri','Semua perubahan direkod dalam log aktiviti']},
+    {id:'priv',t:'secure',x:780,y:560,w:380,title:'Rekod sulit dipisahkan',sub:'Status & jadual = data operasi. Catatan sesi = rekod sulit kaunseling (tidak dipaparkan kepada pentadbir umum).'}
+  ],
+  edges:[
+    ['st0','st1'],
+    ['st1','st2',{label:'Kaunselor sahkan',st:'yes'}],
+    ['st1','st3',{label:'Kaunselor cadang slot baharu',st:'no'}],
+    ['st1','st5',{label:'Pelajar batal',st:'dash',fs:'r',ts:'l'}],
+    ['st2','st3',{label:'Pinda tarikh',fs:'b',ts:'t',off:-50,st:'dash'}],
+    ['st3','st2',{label:'Pelajar terima',fs:'t',ts:'b',off:50,st:'yes'}],
+    ['st3','st5',{label:'Pelajar tolak / batal',st:'no'}],
+    ['st2','st4',{label:'Sesi dijalankan',st:'yes'}],
+    ['st2','st5',{label:'Batal sebelum sesi',st:'dash'}],
+    ['st4','st6'],['st5','st6',{st:'dash'}]
+  ]},
+
+/* ---------------- 4. COUNSELOR ---------------- */
+{ id:'kaunselor', title:'Kaunselor — Pengurusan Sesi & Jadual', short:'Dashboard, pengesahan, sesi, rekod sulit, statistik',
+  desc:'Aliran kerja kaunselor dari log masuk hingga laporan. Rekod sesi kekal sulit; hanya data agregat tanpa identiti masuk ke statistik.',
+  groups:[{x:2440,y:-40,w:320,h:560,label:'Zon rekod sulit',cls:'g-navy'},{x:2840,y:180,w:620,h:250,label:'Data agregat',cls:'g-sage'}],
+  nodes:[
+    {id:'k1',t:'start',x:-40,y:225,title:'Kaunselor'},
+    {id:'k2',t:'secure',x:220,y:200,w:200,title:'Log Masuk Selamat',sub:'Kata laluan kuat + 2FA',icon:'key'},
+    {id:'k3',t:'page',x:500,y:170,w:230,title:'Dashboard Kaunselor',icon:'chart',items:['Permohonan baharu','Jadual hari ini','Notifikasi','Statistik ringkas']},
+    {id:'k4',t:'page',x:820,y:-20,w:230,title:'Pengurusan Jadual',icon:'cal',items:['Tetapkan slot tersedia','Sekat cuti / mesyuarat','Paparan kalendar']},
+    {id:'k5',t:'page',x:820,y:210,w:210,title:'Senarai Permohonan',icon:'list',sub:'Tapis ikut status & tarikh'},
+    {id:'k17',t:'page',x:820,y:420,w:230,title:'Konsultasi Ibu Bapa & Guru',icon:'users',sub:'Permohonan rujukan & perbincangan'},
+    {id:'k6',t:'decision',x:1110,y:200,w:210,title:'Semak permohonan',sub:'Slot & keperluan sesuai?'},
+    {id:'k7',t:'status',s:'approved',x:1400,y:110,title:'Luluskan'},
+    {id:'k8',t:'status',s:'resched',x:1400,y:320,title:'Jadual Semula'},
+    {id:'k9',t:'system',x:1680,y:200,w:200,title:'Notifikasi automatik kepada pelajar'},
+    {id:'k10',t:'process',x:1960,y:210,w:180,title:'Jalankan Sesi',icon:'msg'},
+    {id:'k11',t:'decision',x:2200,y:200,w:200,title:'Penilaian risiko',sub:'Ada petunjuk risiko tinggi?'},
+    {id:'k12',t:'alert',x:2480,y:0,w:240,title:'Protokol Krisis & Rujukan',items:['Tindakan keselamatan segera','Maklum pengurusan & penjaga','Rujuk agensi profesional']},
+    {id:'k13',t:'secure',x:2480,y:250,w:240,title:'Rekod Sesi Sulit',items:['Catatan sesi disulitkan','Akses kaunselor bertanggungjawab sahaja','Tidak dipaparkan dalam statistik']},
+    {id:'k14',t:'status',s:'done',x:2880,y:280,title:'Selesai'},
+    {id:'k15',t:'system',x:3080,y:260,w:200,title:'Statistik Agregat',sub:'Bilangan & jenis sesi · tanpa identiti'},
+    {id:'k16',t:'page',x:3540,y:250,w:200,title:'Laporan & Eksport',icon:'download',sub:'Laporan bulanan / tahunan UPBK'}
+  ],
+  edges:[
+    ['k1','k2'],['k2','k3'],['k3','k4',{fs:'r',ts:'l'}],['k3','k5'],['k3','k17',{fs:'r',ts:'l'}],
+    ['k5','k6'],['k4','k6',{st:'dash',label:'slot tersedia'}],
+    ['k6','k7',{label:'Ya',st:'yes'}],['k6','k8',{label:'Tidak',st:'no'}],['k7','k9'],['k8','k9'],
+    ['k9','k10'],['k17','k10',{st:'dash',label:'sesi konsultasi'}],['k10','k11'],
+    ['k11','k12',{label:'Ya',st:'alert'}],['k11','k13',{label:'Tidak',st:'yes'}],['k12','k13',{st:'dash',label:'didokumenkan',fs:'b',ts:'t'}],
+    ['k13','k14'],['k14','k15'],['k15','k16'],['k13','k15',{st:'dash',label:'agregat tanpa identiti',fs:'b',ts:'b'}]
+  ]},
+
+/* ---------------- 5. EMORA ---------------- */
+{ id:'emora', title:'EMORA — Aliran Emotional Wellness', short:'Check-in → Mood Tracker → cadangan ikut tahap emosi',
+  desc:'Pengalaman yang menenangkan dan interaktif. Jika check-in menunjukkan tahap membimbangkan, pelajar terus dibimbing ke bantuan profesional.',
+  groups:[{x:1360,y:-60,w:330,h:820,label:'Cadangan diperibadikan',cls:'g-sage'}],
+  nodes:[
+    {id:'e1',t:'start',x:-60,y:225,title:'Pelajar masuk EMORA'},
+    {id:'e2',t:'page',x:240,y:200,w:210,title:'Pengenalan EMORA',icon:'smile',sub:'Ruang selamat · kesedaran kesihatan mental'},
+    {id:'e3',t:'process',x:520,y:190,w:230,title:'Emotional Check-in',icon:'heart',sub:'Pilih emosi: Gembira · Tenang · Risau · Sedih · Marah · Penat'},
+    {id:'e4',t:'system',x:820,y:200,w:210,title:'Mood Tracker',icon:'chart',sub:'Disimpan secara peribadi · trend mingguan & bulanan'},
+    {id:'e5',t:'decision',x:1100,y:210,w:190,title:'Tahap emosi?'},
+    {id:'e6',t:'page',x:1400,y:-20,w:250,title:'Positif / Stabil',icon:'spark',items:['Kata-kata motivasi','Self-care Corner','Jurnal emosi','Aktiviti refleksi kendiri']},
+    {id:'e7',t:'page',x:1400,y:220,w:250,title:'Sederhana / Tertekan',icon:'wind',items:['Teknik mengenali emosi','Teknik regulasi emosi','Pengurusan stres & kebimbangan','Pernafasan & relaksasi berpandu']},
+    {id:'e8',t:'alert',x:1400,y:470,w:250,title:'Membimbangkan',items:['Mesej sokongan segera','Panduan mendapatkan bantuan profesional','Pautan terus ke AVIS / Bantuan Segera']},
+    {id:'e9',t:'page',x:1780,y:120,w:220,title:'Sumber Pembelajaran',icon:'book',items:['Video kesejahteraan mental','Infografik','Artikel psikoedukasi']},
+    {id:'e12',t:'process',x:2090,y:30,w:210,title:'Refleksi & Jurnal Emosi',icon:'edit',sub:'Catat perasaan & pembelajaran hari ini'},
+    {id:'e10',t:'process',x:1780,y:430,w:210,title:'Tempah Sesi (AVIS)',icon:'cal'},
+    {id:'e11',t:'alert',x:1780,y:600,w:210,title:'Bantuan Segera',sub:'Kaunselor bertugas'},
+    {id:'priv',t:'note',x:520,y:470,w:330,title:'Privasi EMORA',icon:'shield',items:['Data mood & jurnal milik pelajar sendiri','Tiada paparan awam atau perbandingan','Pelajar boleh padam rekod sendiri','Bukan alat diagnosis — sokongan kendiri']}
+  ],
+  edges:[
+    ['e1','e2'],['e2','e3'],['e3','e4'],['e4','e5'],
+    ['e5','e6',{label:'Positif',st:'yes'}],['e5','e7',{label:'Sederhana',st:'no'}],['e5','e8',{label:'Tinggi',st:'alert'}],
+    ['e6','e12'],['e7','e9'],['e9','e12'],['e7','e10',{st:'dash',label:'jika berterusan'}],
+    ['e8','e10',{st:'alert'}],['e8','e11',{st:'alert'}],
+    ['e12','e3',{st:'dash',label:'Check-in seterusnya',fs:'t',ts:'t'}],['e4','priv',{st:'dash',fs:'b',ts:'t'}]
+  ]},
+
+/* ---------------- 6. ADMIN / RBAC ---------------- */
+{ id:'admin', title:'Admin Dashboard & Kawalan Akses', short:'RBAC, zon data umum vs rekod sulit, statistik & log',
+  desc:'Akses ditentukan mengikut peranan. Data pentadbiran umum diasingkan sepenuhnya daripada rekod sulit kaunseling.',
+  groups:[
+    {x:1180,y:-60,w:330,h:560,label:'Zon Data Umum',cls:'g-sage'},
+    {x:1180,y:560,w:330,h:380,label:'Zon Rekod Sulit Kaunseling',cls:'g-navy'}
+  ],
+  nodes:[
+    {id:'a1',t:'start',x:-60,y:385,title:'Pengguna dalaman'},
+    {id:'a2',t:'secure',x:230,y:360,w:200,title:'Log Masuk Pentadbir',icon:'key',sub:'Kata laluan kuat + 2FA · had cubaan'},
+    {id:'a3',t:'decision',x:510,y:370,w:200,title:'Semak Peranan (RBAC)'},
+    {id:'ad',t:'alert',x:510,y:620,w:200,title:'Akses Ditolak',sub:'Cubaan direkod dalam log',icon:'x'},
+    {id:'r1',t:'page',x:820,y:-40,w:260,title:'Super Admin',icon:'shield',items:['Pengurusan akaun pengguna','Akses mengikut peranan','Log aktiviti pentadbir','Backup & keselamatan data']},
+    {id:'r2',t:'page',x:820,y:210,w:260,title:'Pentadbir Kandungan',icon:'layout',items:['Kandungan website','Poster & pengumuman','Takwim program','Galeri gambar & video','Artikel psikoedukasi','Dokumentasi projek']},
+    {id:'r3',t:'page',x:820,y:520,w:260,title:'Kaunselor',icon:'heart',items:['Tempahan AVIS','Jadual kaunselor','Status temu janji','Rekod sesi sulit']},
+    {id:'r4',t:'page',x:820,y:770,w:260,title:'Pengurusan / Guru',icon:'chart',items:['Statistik ringkasan (baca sahaja)','Laporan tahunan UPBK']},
+    {id:'z1',t:'system',x:1220,y:20,w:250,title:'CMS & Media',icon:'image',sub:'Kandungan, pengumuman, takwim, galeri, artikel'},
+    {id:'z2',t:'system',x:1220,y:260,w:250,title:'Data Operasi & Statistik',icon:'db',sub:'Penggunaan website, tempahan (tanpa catatan sesi), penyertaan program'},
+    {id:'z3',t:'secure',x:1220,y:640,w:250,title:'Pangkalan Data Sulit',icon:'db',items:['Catatan & laporan sesi','Disulitkan (encryption at rest)','Akses kaunselor bertanggungjawab sahaja']},
+    {id:'o1',t:'page',x:1620,y:100,w:250,title:'Dashboard Statistik',icon:'chart',items:['Kad ringkasan','Carta & graf','Penggunaan website','Permohonan kaunseling','Pelaksanaan program']},
+    {id:'o2',t:'process',x:1960,y:150,w:200,title:'Eksport Laporan',icon:'download',sub:'PDF / Excel · laporan tahunan'},
+    {id:'o3',t:'system',x:1620,y:470,w:250,title:'Log Aktiviti Pentadbir',icon:'list',sub:'Siapa, apa, bila — setiap tindakan direkod'},
+    {id:'o4',t:'system',x:1620,y:680,w:250,title:'Backup Berjadual',icon:'refresh',sub:'Salinan terenkripsi · ujian pemulihan berkala'}
+  ],
+  edges:[
+    ['a1','a2'],['a2','a3'],
+    ['a3','r1',{fs:'r',ts:'l'}],['a3','r2',{fs:'r',ts:'l'}],['a3','r3',{fs:'r',ts:'l',st:'secure'}],['a3','r4',{fs:'r',ts:'l'}],
+    ['a3','ad',{label:'Tiada kebenaran',st:'alert',fs:'b',ts:'t'}],
+    ['r2','z1'],['z1','z2',{st:'dash'}],['r4','z2',{st:'dash',label:'baca sahaja',fs:'r',ts:'b'}],['r3','z3',{st:'secure'}],
+    ['z3','z2',{st:'dash',label:'agregat tanpa identiti',fs:'t',ts:'b'}],
+    ['z2','o1'],['o1','o2'],['r1','o3',{st:'dash',fs:'r',ts:'t'}],['z3','o4',{st:'dash'}],['r1','o4',{st:'dash',fs:'r',ts:'t'}]
+  ]},
+
+/* ---------------- 7. PARENTS / TEACHERS / VISITORS ---------------- */
+{ id:'umum', title:'Ibu Bapa, Guru & Pengunjung', short:'Penerokaan maklumat, program & pertanyaan',
+  desc:'Pengguna awam meneroka maklumat tanpa log masuk. Pertanyaan dan konsultasi disalurkan kepada UPBK melalui saluran rasmi.',
+  groups:[],
+  nodes:[
+    {id:'v1',t:'start',x:-60,y:225,title:'Ibu bapa / Guru / Pengunjung'},
+    {id:'v2',t:'home',x:280,y:180,w:240,title:'Homepage',sub:'Banner · akses pantas · pengumuman'},
+    {id:'v3',t:'decision',x:600,y:210,w:200,title:'Apa yang dicari?'},
+    {id:'v4',t:'page',x:900,y:-60,w:230,title:'Profil UPBK & Perkhidmatan',icon:'info',sub:'Visi, misi, piagam, prosedur, FAQ'},
+    {id:'v5',t:'page',x:900,y:110,w:230,title:'Program & Aktiviti',icon:'cal',sub:'Kalendar digital & takwim tahunan'},
+    {id:'v6',t:'process',x:1210,y:90,w:220,title:'Cari & Tapis',icon:'filter',items:['Tahun','Bulan','Kategori','Status pelaksanaan']},
+    {id:'v7',t:'page',x:1510,y:70,w:240,title:'Kad & Butiran Program',icon:'grid',items:['Objektif & sasaran','Tarikh, tempat, kumpulan sasaran','Gambar & video','Laporan, impak & statistik']},
+    {id:'v8',t:'page',x:900,y:300,w:230,title:'Info & Psikoedukasi',icon:'book',sub:'Carian ikut kategori topik'},
+    {id:'v15',t:'page',x:1210,y:330,w:220,title:'Pencapaian & Galeri',icon:'award',sub:'Tapis ikut tahun & jenis program'},
+    {id:'v9',t:'page',x:900,y:480,w:230,title:'Hubungi Kami',icon:'mail',sub:'Alamat, peta, waktu operasi, saluran rasmi'},
+    {id:'v10',t:'decision',x:1210,y:490,w:200,title:'Jenis keperluan?'},
+    {id:'v11',t:'process',x:1510,y:400,w:220,title:'Borang Pertanyaan',icon:'form'},
+    {id:'v12',t:'process',x:1510,y:580,w:220,title:'Mohon Konsultasi Ibu Bapa / Guru',icon:'users'},
+    {id:'v13',t:'system',x:1810,y:490,w:210,title:'Notifikasi kepada UPBK',sub:'Peti masuk pentadbir / kaunselor'},
+    {id:'v14',t:'end',x:2100,y:505,title:'Maklum balas melalui saluran rasmi'}
+  ],
+  edges:[
+    ['v1','v2'],['v2','v3'],
+    ['v3','v4',{fs:'r',ts:'l'}],['v3','v5',{fs:'r',ts:'l'}],['v3','v8',{fs:'r',ts:'l'}],['v3','v9',{fs:'r',ts:'l'}],
+    ['v5','v6'],['v6','v7'],['v8','v15',{st:'dash'}],['v7','v15',{st:'dash',label:'dokumentasi',fs:'b',ts:'r'}],
+    ['v4','v9',{st:'dash',fs:'l',ts:'l',label:'perlu bantuan'}],['v9','v10'],
+    ['v10','v11',{label:'Pertanyaan umum'}],['v10','v12',{label:'Konsultasi'}],
+    ['v11','v13'],['v12','v13'],['v13','v14']
+  ]},
+
+/* ---------------- 8. DEVELOPMENT FLOW ---------------- */
+{ id:'projek', title:'Carta Alir Pembangunan Projek', short:'Kertas kerja → reka bentuk → bina → uji → lancar → nilai',
+  desc:'Kitaran pembangunan portal ARAU CARE (rujukan Bahagian 15: Dokumentasi Projek).',
+  groups:[{x:-100,y:-60,w:1740,h:260,label:'Fasa 1 · Perancangan & Pembangunan',cls:'g-teal'},{x:-100,y:240,w:1740,h:300,label:'Fasa 2 · Pelaksanaan & Penambahbaikan',cls:'g-sage'}],
+  nodes:[
+    {id:'d1',t:'start',x:-60,y:40,title:'Mula Projek'},
+    {id:'d2',t:'page',x:200,y:20,w:200,title:'Kertas Kerja & Rasional',icon:'file',sub:'Objektif & justifikasi'},
+    {id:'d3',t:'process',x:470,y:20,w:210,title:'Analisis Keperluan',icon:'users',sub:'Pelajar, kaunselor, pentadbir, guru'},
+    {id:'d4',t:'process',x:750,y:20,w:190,title:'Sitemap & Carta Alir',icon:'grid'},
+    {id:'d5',t:'process',x:1010,y:20,w:200,title:'Reka Bentuk UI/UX',icon:'palette',sub:'Identiti visual · prototaip'},
+    {id:'d6',t:'process',x:1290,y:-10,w:220,title:'Pembangunan',icon:'code',items:['CMS kandungan','Sistem AVIS','Admin dashboard','Kawalan akses & keselamatan']},
+    {id:'d7',t:'process',x:1290,y:300,w:220,title:'Ujian Sistem',icon:'check',items:['Fungsi','Keselamatan & kerahsiaan','Responsif','Aksesibiliti']},
+    {id:'d8',t:'decision',x:1010,y:320,w:200,title:'UAT lulus?',sub:'Ujian penerimaan pengguna'},
+    {id:'d9',t:'process',x:750,y:320,w:190,title:'Latihan & Manual',icon:'book',sub:'Manual pengguna, pentadbir, AVIS'},
+    {id:'d10',t:'start',x:500,y:340,title:'Pelancaran Portal',icon:'rocket'},
+    {id:'d11',t:'process',x:220,y:320,w:200,title:'Penyelenggaraan & Backup',icon:'tool',sub:'Rekod penyelenggaraan'},
+    {id:'d12',t:'process',x:-60,y:320,w:210,title:'Penilaian Keberkesanan',icon:'chart',sub:'Laporan kemajuan & penilaian'}
+  ],
+  edges:[
+    ['d1','d2'],['d2','d3'],['d3','d4'],['d4','d5'],['d5','d6'],['d6','d7',{fs:'b',ts:'t'}],['d7','d8'],
+    ['d8','d6',{label:'Tidak · baiki',st:'no',fs:'t',ts:'l'}],['d8','d9',{label:'Ya',st:'yes'}],['d9','d10'],['d10','d11'],['d11','d12'],
+    ['d12','d3',{st:'dash',label:'Cadangan penambahbaikan',fs:'t',ts:'b'}]
+  ]}
+];
+
+/* =========================================================
+   ENGINE
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const canvas=$('canvas'), world=$('world'), nodesL=$('nodes'), labelsL=$('labels'), groupsL=$('groups'), paths=$('paths'), defs=$('defs');
+const COLORS = {def:'#7D8FA3',yes:'#0E8C8A',no:'#C98A1E',alert:'#C8463F',secure:'#0B2545',dash:'#93A3B5',tree:'#8AA582'};
+const T = {s:1,x:0,y:0};
+let cur=null, map={}, sel=null;
+
+// arrow markers
+defs.innerHTML = Object.entries(COLORS).map(([k,c])=>
+ `<marker id="ar-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`).join('');
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function nodeHTML(n){
+  const icon = n.icon || (n.t==='status'?ST_ICON[n.s]:DEF_ICON[n.t]);
+  const kick = n.k || KICK[n.t];
+  let items='';
+  if(n.items){
+    const max = n.max||n.items.length, shown=n.items.slice(0,max);
+    items = '<ul class="items">'+shown.map(i=>`<li>${esc(i)}</li>`).join('')+(n.items.length>max?`<li class="more">+${n.items.length-max} lagi · klik untuk lihat</li>`:'')+'</ul>';
+  }
+  return `<div class="nh"><span class="ic">${ico(icon)}</span><div class="nt"><div class="kick">${esc(kick)}</div><div class="ttl">${esc(n.title)}</div></div>${n.num?`<span class="num">${n.num}</span>`:''}</div>${n.sub?`<div class="sub">${esc(n.sub)}</div>`:''}${items}`;
+}
+
+function posKey(){return 'araucare-flow-pos-'+cur.id}
+function loadPos(){try{return JSON.parse(localStorage.getItem(posKey())||'{}')}catch(e){return{}}}
+function savePos(){const o={};cur.nodes.forEach(n=>{if(n._moved)o[n.id]=[n.x,n.y]});localStorage.setItem(posKey(),JSON.stringify(o))}
+
+function render(view, keepCam){
+  cur=view; map={}; sel=null; closePanel();
+  // restore original coords then saved positions
+  view.nodes.forEach(n=>{ if(n._ox===undefined){n._ox=n.x;n._oy=n.y} n.x=n._ox; n.y=n._oy; n._moved=false; });
+  const saved=loadPos();
+  view.nodes.forEach(n=>{ if(saved[n.id]){[n.x,n.y]=saved[n.id];n._moved=true} });
+
+  $('vhead').innerHTML = `<div class="k">Paparan ${String(VIEWS.indexOf(view)+1).padStart(2,'0')} / ${String(VIEWS.length).padStart(2,'0')}</div><h1>${esc(view.title)}</h1><p>${esc(view.desc)}</p>`;
+  groupsL.innerHTML = (view.groups||[]).map(g=>`<div class="group ${g.cls||''}" style="left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px"><span class="gl">${esc(g.label)}</span></div>`).join('');
+  nodesL.innerHTML=''; labelsL.innerHTML=''; paths.innerHTML='';
+  view.nodes.forEach(n=>{
+    const el=document.createElement('div');
+    el.className=`node t-${n.t} ${n.s?'s-'+n.s:''} ${n.cls||''}`;
+    el.dataset.id=n.id;
+    el.style.left=n.x+'px'; el.style.top=n.y+'px';
+    if(n.w) el.style.width=n.w+'px'; else if(!['start','end','status'].includes(n.t)) el.style.width='210px';
+    el.innerHTML=nodeHTML(n);
+    nodesL.appendChild(el);
+    n.el=el; map[n.id]=n;
+  });
+  view.nodes.forEach(n=>{n.w_=n.el.offsetWidth;n.h_=n.el.offsetHeight});
+  // edges
+  view._edges = view.edges.map(([a,b,o={}])=>{
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    const st=o.st||'def';
+    p.setAttribute('class','edge'+(st==='dash'?' dash':''));
+    p.setAttribute('stroke',COLORS[st]); p.setAttribute('marker-end',`url(#ar-${st})`);
+    paths.appendChild(p);
+    let lab=null;
+    if(o.label){lab=document.createElement('div');lab.className='elabel';lab.textContent=o.label;lab.style.color=st==='def'||st==='dash'?'':COLORS[st];lab.style.borderColor=st==='def'||st==='dash'?'':COLORS[st]+'66';labelsL.appendChild(lab)}
+    return {a,b,o,p,lab};
+  });
+  drawEdges();
+  document.querySelectorAll('#views li').forEach((li,i)=>li.classList.toggle('on',VIEWS[i]===view));
+  if(!keepCam) requestAnimationFrame(fit);
+  applyQuery();
+}
+
+function port(n,side,off=0){
+  const x=n.x,y=n.y,w=n.w_,h=n.h_;
+  return {t:[x+w/2+off,y,0,-1],b:[x+w/2+off,y+h,0,1],l:[x,y+h/2+off,-1,0],r:[x+w,y+h/2+off,1,0]}[side];
+}
+function autoSides(a,b){
+  const acx=a.x+a.w_/2, acy=a.y+a.h_/2, bcx=b.x+b.w_/2, bcy=b.y+b.h_/2;
+  const gx = bcx>acx ? b.x-(a.x+a.w_) : a.x-(b.x+b.w_);
+  const gy = bcy>acy ? b.y-(a.y+a.h_) : a.y-(b.y+b.h_);
+  if(gx>=gy) return bcx>acx?['r','l']:['l','r'];
+  return bcy>acy?['b','t']:['t','b'];
+}
+function drawEdges(){
+  cur._edges.forEach(e=>{
+    const A=map[e.a],B=map[e.b]; if(!A||!B) return;
+    let d,lx,ly;
+    if(e.o.st==='tree'){
+      const sx=A.x+30, sy=A.y+A.h_, ty=B.y+Math.min(26,B.h_/2), tx=B.x, r=12;
+      d=`M${sx} ${sy} V${ty-r} Q${sx} ${ty} ${sx+r} ${ty} H${tx}`;
+    }else{
+      let [fs,ts]=autoSides(A,B); if(e.o.fs)fs=e.o.fs; if(e.o.ts)ts=e.o.ts;
+      const off=e.o.off||0;
+      const [x1,y1,nx1,ny1]=port(A,fs,off), [x2,y2,nx2,ny2]=port(B,ts,off);
+      const dist=Math.hypot(x2-x1,y2-y1);
+      let k=Math.max(36,Math.min(170,dist*.42));
+      if(fs===ts) k=Math.max(60,Math.min(140,dist*.3));
+      const c1=[x1+nx1*k,y1+ny1*k], c2=[x2+nx2*k,y2+ny2*k];
+      d=`M${x1} ${y1} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${x2} ${y2}`;
+      lx=.125*x1+.375*c1[0]+.375*c2[0]+.125*x2; ly=.125*y1+.375*c1[1]+.375*c2[1]+.125*y2;
+    }
+    e.p.setAttribute('d',d);
+    if(e.lab){e.lab.style.left=lx+'px';e.lab.style.top=ly+'px'}
+  });
+  drawMini();
+}
+
+/* ---------- camera ---------- */
+function apply(){
+  world.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s})`;
+  const g=24*T.s; canvas.style.backgroundSize=`${g}px ${g}px`; canvas.style.backgroundPosition=`${T.x}px ${T.y}px`;
+  $('zl').textContent=Math.round(T.s*100)+'%';
+  drawMiniView();
+}
+function bbox(){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  cur.nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+n.w_);y1=Math.max(y1,n.y+n.h_)});
+  (cur.groups||[]).forEach(g=>{x0=Math.min(x0,g.x);y0=Math.min(y0,g.y-14);x1=Math.max(x1,g.x+g.w);y1=Math.max(y1,g.y+g.h)});
+  return {x0,y0,x1,y1};
+}
+function fit(){
+  const b=bbox(), W=canvas.clientWidth, H=canvas.clientHeight, top=110, pad=50, bottom=80;
+  const s=Math.min((W-pad*2)/(b.x1-b.x0),(H-top-bottom)/(b.y1-b.y0),1.15);
+  T.s=Math.max(.15,s);
+  T.x=(W-(b.x1-b.x0)*T.s)/2-b.x0*T.s;
+  T.y=top+((H-top-bottom)-(b.y1-b.y0)*T.s)/2-b.y0*T.s;
+  apply();
+}
+function zoomAt(f,cx,cy){
+  const ns=Math.min(2.5,Math.max(.12,T.s*f)); f=ns/T.s;
+  T.x=cx-(cx-T.x)*f; T.y=cy-(cy-T.y)*f; T.s=ns; apply();
+}
+function centerOn(n,scale){
+  const W=canvas.clientWidth,H=canvas.clientHeight; if(scale)T.s=scale;
+  T.x=W/2-(n.x+n.w_/2)*T.s; T.y=H/2-(n.y+n.h_/2)*T.s; apply();
+}
+
+/* ---------- interaction ---------- */
+const ptrs=new Map(); let drag=null, pinch=null;
+canvas.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.float')) return;
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [p,q]=[...ptrs.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y)};drag=null;return}
+  const nEl=e.target.closest('.node');
+  if(nEl){const n=map[nEl.dataset.id];drag={type:'node',n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};}
+  else {drag={type:'pan',sx:e.clientX,sy:e.clientY,ox:T.x,oy:T.y,moved:false};canvas.classList.add('panning')}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size===2){
+    const [p,q]=[...ptrs.values()], d=Math.hypot(p.x-q.x,p.y-q.y), r=canvas.getBoundingClientRect();
+    zoomAt(d/pinch.d,(p.x+q.x)/2-r.left,(p.y+q.y)/2-r.top); pinch.d=d; return;
+  }
+  if(!drag) return;
+  const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+  if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
+  if(drag.type==='pan'){T.x=drag.ox+dx;T.y=drag.oy+dy;apply()}
+  else if(drag.moved){
+    const n=drag.n; n.x=Math.round(drag.ox+dx/T.s); n.y=Math.round(drag.oy+dy/T.s); n._moved=true;
+    n.el.style.left=n.x+'px'; n.el.style.top=n.y+'px'; n.el.classList.add('dragging'); drawEdges();
+  }
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null;
+  if(!drag) return;
+  canvas.classList.remove('panning');
+  if(drag.type==='node'){drag.n.el.classList.remove('dragging'); if(drag.moved) savePos(); else select(drag.n.id)}
+  else if(!drag.moved) select(null);
+  drag=null;
+}
+canvas.addEventListener('pointerup',endPtr); canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault(); const r=canvas.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+
+/* ---------- selection & panel ---------- */
+function select(id){
+  sel=id;
+  const rel=new Set(id?[id]:[]);
+  if(id) cur._edges.forEach(e=>{if(e.a===id)rel.add(e.b);if(e.b===id)rel.add(e.a)});
+  cur.nodes.forEach(n=>{n.el.classList.toggle('sel',n.id===id);n.el.classList.toggle('dim',!!id&&!rel.has(n.id))});
+  cur._edges.forEach(e=>{const on=id&&(e.a===id||e.b===id);e.p.classList.toggle('dim',!!id&&!on);e.p.classList.toggle('hl',!!on);if(e.lab)e.lab.classList.toggle('dim',!!id&&!on)});
+  if(id) openPanel(map[id]); else closePanel();
+}
+function openPanel(n){
+  $('pBadge').textContent=(n.t==='status'?'Status':KICK[n.t])+(n.num?' · '+n.num:'');
+  $('pTitle').textContent=n.title;
+  $('pSub').textContent=n.sub||'';
+  let h='';
+  if(n.items) h+=`<h6>Kandungan / elemen (${n.items.length})</h6><ul>${n.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
+  const out=cur._edges.filter(e=>e.a===n.id), inn=cur._edges.filter(e=>e.b===n.id);
+  if(inn.length) h+='<h6>Datang dari</h6>'+inn.map(e=>`<div class="conn" data-go="${e.a}"><span class="d">←</span>${esc(map[e.a].title)}<em>${esc(e.o.label||'')}</em></div>`).join('');
+  if(out.length) h+='<h6>Seterusnya</h6>'+out.map(e=>`<div class="conn" data-go="${e.b}"><span class="d">→</span>${esc(map[e.b].title)}<em>${esc(e.o.label||'')}</em></div>`).join('');
+  if(!h) h='<p style="color:var(--muted)">Tiada butiran tambahan.</p>';
+  $('pBody').innerHTML=h;
+  $('panel').classList.add('open');
+}
+function closePanel(){$('panel').classList.remove('open')}
+$('pClose').onclick=()=>select(null);
+$('pBody').addEventListener('click',e=>{const c=e.target.closest('.conn');if(c){const n=map[c.dataset.go];select(n.id);centerOn(n)}});
+
+/* ---------- search ---------- */
+function applyQuery(){
+  const q=$('q').value.trim().toLowerCase(); let first=null;
+  cur.nodes.forEach(n=>{
+    const hay=(n.title+' '+(n.sub||'')+' '+(n.items||[]).join(' ')).toLowerCase();
+    const hit=!!q&&hay.includes(q); n.el.classList.toggle('hit',hit);
+    if(q) n.el.classList.toggle('dim',!hit); else if(!sel) n.el.classList.remove('dim');
+    if(hit&&!first) first=n;
+  });
+  return first;
+}
+$('q').addEventListener('input',applyQuery);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=applyQuery();if(f)centerOn(f,Math.max(T.s,.9))}if(e.key==='Escape'){e.target.value='';applyQuery();e.target.blur()}});
+
+/* ---------- minimap ---------- */
+const mini=$('miniSvg'); let mm=null;
+function drawMini(){
+  const b=bbox(), W=210,H=138, pad=8, s=Math.min((W-pad*2)/(b.x1-b.x0),(H-pad*2)/(b.y1-b.y0));
+  mm={b,s,ox:pad+((W-pad*2)-(b.x1-b.x0)*s)/2,oy:pad+((H-pad*2)-(b.y1-b.y0)*s)/2};
+  const fill={start:'#0B2545',end:'#0B2545',secure:'#0B2545',group:'#13315C',home:'#1D4E89',alert:'#C8463F',decision:'#C98A1E',system:'#8AA582',status:'#3866B0',note:'#d9cfa8'};
+  const X=x=>mm.ox+(x-b.x0)*s, Y=y=>mm.oy+(y-b.y0)*s;
+  mini.innerHTML=(cur.groups||[]).map(g=>`<rect x="${X(g.x)}" y="${Y(g.y)}" width="${g.w*s}" height="${g.h*s}" rx="3" fill="#F4F7F8" stroke="#D8E1E7"/>`).join('')+
+    cur.nodes.map(n=>`<rect x="${X(n.x)}" y="${Y(n.y)}" width="${Math.max(2,n.w_*s)}" height="${Math.max(2,n.h_*s)}" rx="2" fill="${fill[n.t]||'#0E8C8A'}" opacity=".85"/>`).join('')+
+    '<rect id="mmv" fill="rgba(14,140,138,.08)" stroke="#0E8C8A" stroke-width="1.5" rx="3"/>';
+  drawMiniView();
+}
+function drawMiniView(){
+  const v=document.getElementById('mmv'); if(!v||!mm) return;
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  const x0=-T.x/T.s, y0=-T.y/T.s;
+  v.setAttribute('x',mm.ox+(x0-mm.b.x0)*mm.s); v.setAttribute('y',mm.oy+(y0-mm.b.y0)*mm.s);
+  v.setAttribute('width',W/T.s*mm.s); v.setAttribute('height',H/T.s*mm.s);
+}
+$('mini').addEventListener('pointerdown',e=>{
+  e.stopPropagation();
+  const r=$('mini').getBoundingClientRect();
+  const wx=(e.clientX-r.left-mm.ox)/mm.s+mm.b.x0, wy=(e.clientY-r.top-mm.oy)/mm.s+mm.b.y0;
+  T.x=canvas.clientWidth/2-wx*T.s; T.y=canvas.clientHeight/2-wy*T.s; apply();
+});
+
+/* ---------- toolbar & keys ---------- */
+const mid=()=>[canvas.clientWidth/2,canvas.clientHeight/2];
+$('zIn').onclick=()=>zoomAt(1.2,...mid());
+$('zOut').onclick=()=>zoomAt(1/1.2,...mid());
+$('fit').onclick=fit;
+$('grid').onclick=e=>{canvas.classList.toggle('nogrid');e.currentTarget.classList.toggle('on')};
+$('reset').onclick=()=>{localStorage.removeItem(posKey());render(cur)};
+$('print').onclick=()=>{fit();setTimeout(()=>window.print(),150)};
+$('legT').onclick=()=>{const l=$('legend');l.classList.toggle('hide');$('legT').lastElementChild.textContent=l.classList.contains('hide')?'+':'–'};
+$('hamb').onclick=()=>$('side').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='f'||e.key==='F') fit();
+  else if(e.key==='+'||e.key==='=') zoomAt(1.2,...mid());
+  else if(e.key==='-') zoomAt(1/1.2,...mid());
+  else if(e.key==='0'){T.s=1;apply()}
+  else if(e.key==='Escape') select(null);
+  else if(/^[1-9]$/.test(e.key)&&VIEWS[+e.key-1]) go(+e.key-1);
+});
+window.addEventListener('resize',()=>{drawMiniView()});
+
+/* ---------- views list ---------- */
+$('views').innerHTML=VIEWS.map((v,i)=>`<li data-i="${i}"><span class="vn">${String(i+1).padStart(2,'0')}</span><div><b>${esc(v.title)}</b><small>${esc(v.short)}</small></div></li>`).join('');
+$('views').addEventListener('click',e=>{const li=e.target.closest('li');if(li){go(+li.dataset.i);$('side').classList.remove('open')}});
+function go(i){location.hash=VIEWS[i].id;render(VIEWS[i])}
+
+/* ---------- boot ---------- */
+function boot(){
+  const v=VIEWS.find(v=>v.id===location.hash.slice(1))||VIEWS[0];
+  render(v);
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(boot); else window.addEventListener('load',boot);
+</script>
+</body>
+</html>

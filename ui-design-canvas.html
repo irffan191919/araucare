@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARAU CARE · UI/UX Design Canvas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2545;--navy2:#13315C;--navy3:#1D4E89;--teal:#0E8C8A;--teal2:#14A3A0;--tealsoft:#E2F3F2;--sage:#8AA582;--sage2:#5F7F58;--sagesoft:#EEF4EC;
+  --grey:#F4F6F8;--line:#DFE5EA;--ink:#14243A;--muted:#66768A;--coral:#C8463F;--coralsoft:#FCECEA;--amber:#B9790F;--ambersoft:#FDF4E3;--blue:#3866B0;--bluesoft:#E8EFFA;--green:#23895A;--greensoft:#E4F4EC;
+  --font:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--ink)}
+/* ---------- toolbar ---------- */
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.top .lg{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--teal2),var(--sage));display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.top b{font-size:.95rem;letter-spacing:.4px}.top small{display:block;font-size:.68rem;color:#a9bfd6;font-weight:500}
+.top .sp{flex:1}
+.top button,.top select,.top a.t{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;height:32px;padding:0 11px;font:600 .78rem var(--font);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.top button:hover,.top a.t:hover{background:rgba(255,255,255,.2)}
+.top select option{color:var(--ink)}
+.top .zv{min-width:52px;text-align:center;font-size:.78rem;font-weight:700}
+/* ---------- side panels ---------- */
+.nav{position:fixed;top:56px;left:0;bottom:0;width:230px;background:#fff;border-right:1px solid var(--line);z-index:15;overflow:auto;padding:12px 10px;transition:.2s}
+.nav h4{font-size:.66rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:10px 8px 6px}
+.nav a{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:8px;color:var(--ink);font-size:.8rem;font-weight:600;text-decoration:none;cursor:pointer}
+.nav a:hover{background:var(--grey)}.nav a.on{background:var(--tealsoft);color:var(--teal)}
+.nav a i{font-style:normal;font-size:.62rem;font-weight:800;background:var(--navy);color:#fff;border-radius:5px;padding:2px 5px;min-width:26px;text-align:center}
+.nav .lgd{font-size:.72rem;color:var(--muted);padding:4px 8px;display:flex;align-items:center;gap:8px}
+.nav .lgd s{display:inline-block;width:26px;height:0;border-top:2px solid var(--teal);text-decoration:none}
+body.nonav .nav{transform:translateX(-100%)}
+.insp{position:fixed;top:56px;right:0;bottom:0;width:300px;background:#fff;border-left:1px solid var(--line);z-index:15;padding:16px;overflow:auto;transition:.2s}
+body.noinsp .insp{transform:translateX(100%)}
+.insp h3{margin:0 0 4px;font-size:1rem;color:var(--navy)}.insp .k{font-size:.66rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--teal);font-weight:800}
+.insp p{font-size:.84rem;line-height:1.6;color:#33475c}.insp ul{padding-left:1.1em;font-size:.82rem;line-height:1.7;color:#33475c}
+.insp .tip{background:var(--grey);border-radius:10px;padding:10px 12px;font-size:.76rem;color:var(--muted);line-height:1.6}
+.insp kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:600 .7rem var(--font)}
+/* ---------- viewport ---------- */
+.vp{position:fixed;top:56px;left:230px;right:300px;bottom:0;overflow:hidden;background:#EEF2F5;background-image:radial-gradient(#cfd8e0 1px,transparent 1px);background-size:22px 22px;cursor:grab;transition:left .2s,right .2s}
+body.nonav .vp{left:0}body.noinsp .vp{right:0}
+.vp.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:5}
+#edges path{fill:none;stroke-width:2.2}
+#edges .flow{stroke:var(--teal)}#edges .no{stroke:var(--coral);stroke-dasharray:7 5}#edges .alt{stroke:var(--amber);stroke-dasharray:7 5}#edges .hub{stroke:var(--sage)}
+#edges text{font:700 12px var(--font);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+/* ---------- frames ---------- */
+.frame{position:absolute;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 4px rgba(11,37,69,.04),0 14px 40px rgba(11,37,69,.08)}
+.frame.hl{box-shadow:0 0 0 4px var(--teal2),0 14px 40px rgba(11,37,69,.12)}
+.fh{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);cursor:move;user-select:none;border-radius:18px 18px 0 0;background:linear-gradient(#fff,#fafbfc)}
+.fh .code{font-size:.72rem;font-weight:800;background:var(--navy);color:#fff;border-radius:7px;padding:3px 8px}
+.fh h2{margin:0;font-size:1.05rem;color:var(--navy)}
+.fh .sec{margin-left:auto;font-size:.7rem;font-weight:700;color:var(--teal);background:var(--tealsoft);border-radius:99px;padding:3px 10px}
+.fb{padding:20px;position:relative}
+.fb.rel{position:relative}
+.cap{font-size:.74rem;color:var(--muted);line-height:1.55}
+.h5{font-size:.68rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:0 0 8px}
+.cols{display:grid;gap:16px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.legend{display:grid;gap:7px;align-content:start}
+.legend div{display:flex;gap:9px;font-size:.76rem;line-height:1.5;color:#33475c;cursor:pointer;padding:4px 6px;border-radius:8px}
+.legend div:hover{background:var(--grey)}
+.legend b{color:var(--navy)}
+.legend div.cap{display:block;padding:0 6px}
+/* pins & notes */
+.pin{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:99px;background:var(--coral);color:#fff;font:800 .62rem var(--font);font-style:normal;cursor:pointer;box-shadow:0 0 0 2px #fff;vertical-align:middle;z-index:3}
+.pin.a{position:absolute}
+.legend .pin{flex:none;margin-top:1px}
+[data-note]{cursor:pointer}
+body.nopins .pin{display:none}
+.go{display:inline-flex;align-items:center;gap:4px;font-size:.66rem;font-weight:800;color:var(--teal);background:var(--tealsoft);border:1px dashed var(--teal);border-radius:99px;padding:2px 8px;cursor:pointer}
+.go:hover{background:var(--teal);color:#fff}
+/* ---------- wireframe primitives ---------- */
+.wf{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.bbar{height:26px;background:#EEF2F5;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:.62rem;color:#7a8794;border-bottom:1px solid var(--line)}
+.bbar .d{display:flex;gap:4px}.bbar .d i{width:8px;height:8px;border-radius:50%;background:#cfd7de}
+.bbar .u{background:#fff;border-radius:6px;padding:2px 10px;flex:1;max-width:320px}
+.ln{height:7px;border-radius:4px;background:#E3E8ED;margin:5px 0}
+.ln.d{background:#C9D2DA}.ln.n{background:var(--navy);opacity:.85}.ln.t{background:var(--teal);opacity:.7}.ln.s{background:var(--sage);opacity:.7}.ln.w{background:rgba(255,255,255,.55)}
+.ln.h{height:12px}.ln.xh{height:18px;border-radius:6px}
+.img{background:repeating-linear-gradient(45deg,#EEF2F5 0 8px,#E6EBEF 8px 16px);border-radius:10px;display:grid;place-items:center;color:#7e8b98;font-size:.62rem;text-align:center;font-weight:600;padding:6px}
+.tile{border:1px solid #E3E8ED;border-radius:10px;padding:8px;background:#fff}
+.tile .ib{width:22px;height:22px;border-radius:7px;background:var(--tealsoft);margin-bottom:5px;display:grid;place-items:center;color:var(--teal)}
+.tile .ib svg{width:13px;height:13px}
+.bw{display:inline-flex;align-items:center;gap:4px;font-size:.6rem;font-weight:800;padding:5px 9px;border-radius:7px;white-space:nowrap;line-height:1}
+.bw.p{background:var(--teal);color:#fff}.bw.n{background:var(--navy);color:#fff}.bw.o{border:1px solid var(--line);color:var(--navy);background:#fff}.bw.d{background:var(--coral);color:#fff}.bw.g{color:var(--teal)}.bw.ow{border:1px solid rgba(255,255,255,.5);color:#fff}
+.sw{padding:14px 16px;border-top:1px dashed #DCE3E9;position:relative}
+.sw .lab{font-size:.56rem;font-weight:800;color:var(--teal);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.sw .ttl{font-size:.8rem;font-weight:800;color:var(--navy);margin-bottom:8px}
+.whdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:relative}
+.wlogo{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:800;color:var(--navy)}
+.wlogo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--navy),var(--navy3));display:block;position:relative}
+.wlogo i:after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--teal2)}
+.wnav{display:flex;gap:2px;margin-left:auto;font-size:.6rem;font-weight:700;color:var(--navy)}
+.wnav span{padding:4px 7px;border-radius:6px}.wnav span.on{background:var(--tealsoft);color:var(--teal)}
+.wib{width:22px;height:22px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--navy)}
+.wib svg{width:12px;height:12px}
+.chip{display:inline-block;font-size:.56rem;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--grey);color:var(--muted);margin:2px}
+.chip.t{background:var(--tealsoft);color:var(--teal)}.chip.s{background:var(--sagesoft);color:var(--sage2)}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:.56rem;font-weight:800;padding:3px 8px;border-radius:99px}
+.st:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.st.m{background:var(--ambersoft);color:var(--amber)}.st.l{background:var(--greensoft);color:var(--green)}.st.j{background:var(--bluesoft);color:var(--blue)}.st.s{background:#e9edf2;color:var(--navy)}
+svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---------- flow nodes ---------- */
+.lane{position:relative}
+.scr{position:absolute;width:200px;background:#fff;border:1.5px solid #CDD7E0;border-radius:12px;box-shadow:0 4px 14px rgba(11,37,69,.07);overflow:hidden}
+.scr .sb{height:20px;background:var(--grey);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 8px;font-size:.58rem;font-weight:700;color:var(--muted)}
+.scr .sb .d{display:flex;gap:3px}.scr .sb .d i{width:6px;height:6px;border-radius:50%;background:#cfd7de}
+.scr .bd{height:108px;padding:8px 10px;position:relative;overflow:hidden}
+.scr .ft{padding:7px 10px 9px;border-top:1px solid var(--line);font-size:.68rem;line-height:1.45;color:#33475c;min-height:46px}
+.scr .ft b{color:var(--navy);display:block;font-size:.72rem}
+.scr.st0 .sb{background:var(--navy);color:#fff}.scr.st0{border-color:var(--navy)}
+.scr.ok{border-color:var(--green)}.scr.ok .sb{background:var(--greensoft);color:var(--green)}
+.scr.bad{border-color:var(--coral)}.scr.bad .sb{background:var(--coralsoft);color:var(--coral)}
+.scr.load .sb{background:var(--tealsoft);color:var(--teal)}
+.dec{position:absolute;width:112px;height:112px;display:grid;place-items:center}
+.dec:before{content:"";position:absolute;inset:16px;transform:rotate(45deg);background:var(--ambersoft);border:2px solid var(--amber);border-radius:10px}
+.dec span{position:relative;font-size:.66rem;font-weight:800;color:#6b4a07;text-align:center;max-width:72px;line-height:1.25}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--tealsoft);border-top-color:var(--teal);animation:sp 1s linear infinite;margin:auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toastw{background:var(--navy);color:#fff;border-radius:8px;padding:6px 8px;font-size:.56rem;font-weight:600;display:flex;gap:6px;align-items:center;border-left:3px solid var(--teal2)}
+/* misc */
+.sws{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.swc{border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:.62rem}
+.swc div{height:56px}.swc p{margin:0;padding:6px 7px;line-height:1.35}.swc b{display:block;color:var(--navy);font-size:.66rem}
+.typ div{display:flex;align-items:baseline;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
+.typ span{font-size:.62rem;color:var(--muted);width:92px;flex:none}
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dodont div{border-radius:12px;padding:10px 12px;font-size:.74rem;line-height:1.6}
+.dodont .y{background:var(--greensoft);color:#195f3f}.dodont .n{background:var(--coralsoft);color:#7d201b}
+.insp-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.74rem;line-height:1.55;color:#33475c}
+.insp-card b{color:var(--navy);display:block;font-size:.8rem}
+.chk{display:flex;gap:8px;font-size:.76rem;line-height:1.5;padding:5px 0;border-bottom:1px dashed var(--line)}
+.chk:before{content:"✓";flex:none;width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:.6rem;font-weight:800}
+.phone{width:200px;border:6px solid var(--navy);border-radius:26px;overflow:hidden;background:#fff;position:relative}
+.phone .notch{height:14px;background:var(--navy);width:70px;margin:0 auto;border-radius:0 0 10px 10px}
+.flash{animation:fl 1.6s}@keyframes fl{0%,60%{box-shadow:0 0 0 4px var(--teal2)}100%{box-shadow:none}}
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(11,37,69,.92);color:#fff;font-size:.74rem;padding:8px 14px;border-radius:99px;z-index:16;pointer-events:none;transition:opacity .4s}
+@media (max-width:1100px){.insp{width:260px}.vp{right:260px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="lg">AC</div><div><b>ARAU CARE · UI/UX Design Canvas</b><small>Rujukan reka bentuk portal — Student Wellbeing &amp; Guidance Hub, UPBK MRSM Arau</small></div>
+  <span class="sp"></span>
+  <select id="jump" title="Lompat ke papan"></select>
+  <button id="zo" title="Zum keluar (−)">−</button><span class="zv" id="zv">100%</span><button id="zi" title="Zum masuk (+)">+</button>
+  <button id="fit" title="Muat semua (0)">⤢ Muat</button>
+  <button id="pins" title="Tunjuk/sorok anotasi">● Anotasi</button>
+  <button id="relayout" title="Susun semula papan">↺ Susun</button>
+  <button id="tn" title="Panel navigasi">☰</button><button id="ti" title="Panel inspektor">ⓘ</button>
+  <a class="t" href="flow-diagram.html">↗ Flow Overview</a><a class="t" href="carta-alir-detail.html">↗ Carta Alir</a><a class="t" href="index.html">↗ Portal</a>
+</div>
+
+<nav class="nav" id="nav"></nav>
+
+<aside class="insp" id="insp"></aside>
+
+<div class="vp" id="vp"><div class="world" id="world"><svg id="edges" width="10" height="10"><defs>
+  <marker id="mk-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0E8C8A"/></marker>
+  <marker id="mk-no" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C8463F"/></marker>
+  <marker id="mk-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B9790F"/></marker>
+  <marker id="mk-hub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8AA582"/></marker>
+</defs></svg>
+<script type="text/x-tpl" id="tpl">
+<!-- ===================== 00 BRIEF ===================== -->
+<section class="frame" id="f-brief" data-col="0" data-code="00" data-title="Design Brief & Prinsip" style="width:520px">
+  <div class="fh"><span class="code">00</span><h2>Design Brief &amp; Prinsip</h2><span class="sec">A</span></div>
+  <div class="fb">
+    <p class="cap" style="margin-top:0">Portal rasmi pendidikan &amp; kesejahteraan pelajar yang <b>moden, profesional, minimalis dan premium</b> — dengan identiti tersendiri ARAU CARE.</p>
+    <div class="cols c2" style="margin:12px 0">
+      <div class="insp-card" data-note="Moden: grid 12 lajur, tipografi besar, ruang putih yang luas, komponen konsisten.|A"><b>Moden</b>Grid kemas, tipografi besar, ruang putih.</div>
+      <div class="insp-card" data-note="Profesional: nada rasmi UPBK, hierarki maklumat jelas, maklumat rasmi sahaja (tiada maklumat rekaan).|A"><b>Profesional</b>Nada rasmi, hierarki maklumat jelas.</div>
+      <div class="insp-card" data-note="Minimalis: satu tindakan utama setiap seksyen, warna terhad kepada palet identiti, animasi halus sahaja.|A"><b>Minimalis</b>Satu tindakan utama setiap seksyen.</div>
+      <div class="insp-card" data-note="Premium: bayang lembut, sudut bulat sederhana (12–16px), gambar berkualiti tinggi, ikon garis seragam.|A"><b>Premium</b>Bayang lembut, gambar berkualiti.</div>
+    </div>
+    <div class="h5">Inspirasi prinsip (bukan salinan)</div>
+    <div class="legend">
+      <div data-note="Diambil sebagai prinsip: ruang putih yang banyak, tajuk besar &amp; ringkas, satu mesej setiap seksyen. Tiada logo, imej atau susun atur disalin.|Inspirasi"><span class="pin">1</span><span><b>Apple</b> — ruang putih, tajuk besar, satu mesej setiap seksyen.</span></div>
+      <div data-note="Prinsip: kad akses pantas yang mesra, ikon jelas, carian menonjol.|Inspirasi"><span class="pin">2</span><span><b>Canva</b> — kad akses pantas &amp; carian menonjol.</span></div>
+      <div data-note="Prinsip: seni bina maklumat berstruktur, kategori jelas, aksesibiliti kukuh.|Inspirasi"><span class="pin">3</span><span><b>Microsoft Education</b> — struktur maklumat &amp; aksesibiliti.</span></div>
+      <div data-note="Prinsip: nada tenang, warna lembut, ilustrasi mesra untuk ruang kesejahteraan emosi (EMORA).|Inspirasi"><span class="pin">4</span><span><b>Headspace</b> — nada tenang untuk kesejahteraan emosi.</span></div>
+    </div>
+    <div class="dodont" style="margin-top:14px">
+      <div class="y"><b>✔ Lakukan</b><br>Susun atur konsisten<br>Ruang antara elemen seimbang<br>Ikon profesional &amp; seragam<br>Identiti visual sama di setiap halaman</div>
+      <div class="n"><b>✖ Elakkan</b><br>Rupa template biasa / website lama<br>Terlalu banyak warna &amp; animasi<br>Menyalin reka bentuk / logo rujukan<br>Maklumat rasmi rekaan</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 01 IDENTITI VISUAL ===================== -->
+<section class="frame" id="f-id" data-col="0" data-code="01" data-title="Identiti Visual & Komponen" style="width:520px">
+  <div class="fh"><span class="code">01</span><h2>Identiti Visual &amp; Komponen</h2><span class="sec">E</span></div>
+  <div class="fb">
+    <div class="h5">Palet warna</div>
+    <div class="sws">
+      <div class="swc" data-note="Primary — Navy Blue #0B2545. Header, tajuk, footer, butang sekunder.|Warna"><div style="background:#0B2545"></div><p><b>Navy</b>Primary<br>#0B2545</p></div>
+      <div class="swc" data-note="Secondary — Teal #0E8C8A. Butang utama (CTA), pautan, ikon aktif.|Warna"><div style="background:#0E8C8A"></div><p><b>Teal</b>Secondary<br>#0E8C8A</p></div>
+      <div class="swc" data-note="Background — White #FFFFFF untuk kad dan seksyen utama.|Warna"><div style="background:#fff;border-bottom:1px solid #DFE5EA"></div><p><b>White</b>Background<br>#FFFFFF</p></div>
+      <div class="swc" data-note="Background — Light Grey #F4F6F8 untuk seksyen berselang dan latar halaman.|Warna"><div style="background:#F4F6F8"></div><p><b>Light Grey</b>Background<br>#F4F6F8</p></div>
+      <div class="swc" data-note="Accent — Sage Green #8AA582. EMORA, elemen kesejahteraan, aksen halus.|Warna"><div style="background:#8AA582"></div><p><b>Sage</b>Accent<br>#8AA582</p></div>
+    </div>
+    <p class="cap">Warna fungsian (status sahaja): <span class="st m">Menunggu</span> <span class="st l">Diluluskan</span> <span class="st j">Dijadual semula</span> <span class="st s">Selesai</span> · Merah hanya untuk <b>Bantuan Segera</b>.</p>
+    <div class="h5" style="margin-top:14px">Tipografi — Plus Jakarta Sans</div>
+    <div class="typ" data-note="Satu keluarga fon moden &amp; mudah dibaca. Skala: 40 / 28 / 20 / 16 / 13 px. Line-height badan 1.6.|Tipografi">
+      <div><span>H1 · 40/48 · 800</span><b style="font-size:1.6rem;color:var(--navy)">ARAU CARE</b></div>
+      <div><span>H2 · 28/36 · 800</span><b style="font-size:1.15rem;color:var(--navy)">Perkhidmatan Utama</b></div>
+      <div><span>H3 · 20/28 · 700</span><b style="font-size:.95rem;color:var(--navy)">Tempah Sesi Kaunseling</b></div>
+      <div><span>Body · 16/26 · 400</span><span style="width:auto;font-size:.8rem;color:var(--ink)">Ruang selamat untuk bimbingan.</span></div>
+      <div><span>Caption · 13 · 600</span><span style="width:auto;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--teal);font-weight:800">Akses pantas</span></div>
+    </div>
+    <div class="h5" style="margin-top:14px">Butang</div>
+    <div data-note="Primary (teal) = satu tindakan utama. Secondary (navy). Outline untuk tindakan kedua. Ghost untuk pautan. Danger hanya untuk Bantuan Segera. Saiz sentuh minimum 44px.|Komponen" style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="bw p" style="font-size:.7rem;padding:8px 14px">Tempah Sesi</span><span class="bw n" style="font-size:.7rem;padding:8px 14px">Log Masuk</span><span class="bw o" style="font-size:.7rem;padding:8px 14px">Lihat Semua</span><span class="bw g" style="font-size:.7rem;padding:8px 14px">Ketahui lanjut →</span><span class="bw d" style="font-size:.7rem;padding:8px 14px">Bantuan Segera</span>
+    </div>
+    <div class="cols c2" style="margin-top:14px">
+      <div>
+        <div class="h5">Kad</div>
+        <div class="tile" style="border-radius:14px;box-shadow:0 1px 2px rgba(11,37,69,.05),0 8px 24px rgba(11,37,69,.07);padding:14px" data-note="Kad: radius 14px (sederhana), border #DFE5EA, bayang lembut 0 8px 24px rgba(11,37,69,.07). Hover: naik 2px.|Komponen">
+          <div class="ib">${I.cal}</div><b style="font-size:.78rem;color:var(--navy)">AVIS – Tempah Sesi</b><div class="cap">Tempah sesi secara dalam talian</div></div>
+      </div>
+      <div>
+        <div class="h5">Ikon garis (24px · stroke 2)</div>
+        <div data-note="Satu set ikon garis seragam (stroke 2px, hujung bulat). Tiada campuran ikon berisi &amp; garis.|Komponen" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;color:var(--teal)">
+          ${['cal','smile','compass','book','users','flag','award','search','bell','shield'].map(k=>`<div class="tile" style="display:grid;place-items:center;padding:7px">${I[k]}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="h5" style="margin-top:14px">Ruang &amp; grid</div>
+    <div class="cap" data-note="Skala ruang 4/8/12/16/24/32/48/72. Seksyen 72px atas-bawah (desktop), 48px (mobile). Grid 12 lajur, lebar maksimum 1200px.|Ruang">Skala 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 px — grid 12 lajur, lebar kandungan maks. 1200px, jarak seksyen 72px.</div>
+  </div>
+</section>
+
+<!-- ===================== 02 HEADER ===================== -->
+<section class="frame" id="f-hdr" data-col="1" data-code="02" data-title="Header & Navigasi" style="width:1240px">
+  <div class="fh"><span class="code">02</span><h2>Header &amp; Navigasi</h2><span class="sec">B</span></div>
+  <div class="fb">
+    <div class="cols" style="grid-template-columns:1fr 250px;gap:22px">
+      <div>
+        <div class="h5">Desktop — keadaan asal</div>
+        <div class="wf" style="overflow:visible">
+          <div class="bbar"><span class="d"><i></i><i></i><i></i></span><span class="u">arau-care / utama</span></div>
+          <div style="background:var(--navy2);color:#cfe0f0;font-size:.55rem;padding:4px 14px;display:flex;gap:8px"><span>UPBK MRSM Arau</span><span style="margin-left:auto;display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:99px;overflow:hidden;font-weight:800"><span style="background:#fff;color:var(--navy);padding:1px 8px">BM</span><span style="padding:1px 8px">EN</span></span><i class="pin" data-note="Pilihan bahasa: Bahasa Malaysia (BM) / English (EN). BM sebagai bahasa lalai; pilihan pengguna disimpan untuk lawatan seterusnya. Semua menu, butang, label borang dan mesej sistem diterjemah.|B8 · Pilihan bahasa" style="margin-left:4px">B8</i></div>
+          <div class="whdr" style="padding:14px 16px">
+            <span class="wlogo"><i></i>ARAU CARE</span><i class="pin" data-note="Logo ARAU CARE di sebelah kiri — klik kembali ke Utama.|B1 · Logo">B1</i>
+            <div class="wnav"><span class="on">Utama</span><span>Tentang UPBK ▾</span><span style="background:var(--grey)">Perkhidmatan ▾</span><span>Pembangunan ▾</span><span>Sumber ▾</span></div><i class="pin" data-note="Menu navigasi utama — 5 item sahaja supaya kemas: Utama, Tentang UPBK, Perkhidmatan, Pembangunan, Sumber.|B2 · Menu utama">B2</i>
+            <span class="wib" id="hdr-search">${I.search}</span><i class="pin" data-note="Fungsi carian: ikon + pintasan Ctrl+K atau '/'. Membuka overlay carian merentas halaman, artikel, program &amp; perkhidmatan. → Aliran 05B|B6 · Carian">B6</i>
+            <span class="bw p" id="hdr-cta" style="font-size:.62rem;padding:7px 11px">${I.cal} TEMPAH SESI KAUNSELING</span><i class="pin" data-note="Butang khas TEMPAH SESI KAUNSELING — warna teal (CTA tunggal), sentiasa kelihatan. → Aliran 05A (AVIS)|B5 · CTA">B5</i>
+            <span class="bw n">Log Masuk</span>
+            <span class="wib" style="border-color:var(--coral);color:var(--coral)">${I.bell}</span>
+          </div>
+          <div style="position:absolute;left:330px;top:116px;width:250px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(11,37,69,.12);padding:6px;z-index:2">
+            ${[['cal','AVIS – Tempahan Sesi','Tempah & semak status'],['smile','EMORA – Wellness Space','Check-in emosi & relaksasi'],['users','Pembimbing Rakan Sebaya','Sokongan rakan terlatih']].map(x=>`<div style="display:flex;gap:8px;padding:7px;border-radius:8px;align-items:center"><span class="tile" style="padding:5px;color:var(--teal);background:var(--tealsoft);border:0">${I[x[0]]}</span><span><b style="font-size:.62rem;color:var(--navy);display:block">${x[1]}</b><span style="font-size:.56rem;color:var(--muted)">${x[2]}</span></span></div>`).join('')}
+            <i class="pin a" style="right:-10px;top:-10px" data-note="Dropdown submenu: ikon + tajuk + keterangan ringkas. Dibuka dengan klik/Enter, ditutup dengan Esc atau klik di luar.|B3 · Dropdown">B3</i>
+          </div>
+          <div style="height:150px;background:linear-gradient(180deg,#F4F6F8,#fff);padding:20px 16px"><div class="ln n h" style="width:30%"></div><div class="ln" style="width:45%"></div><div class="ln" style="width:38%"></div></div>
+        </div>
+        <div class="h5" style="margin-top:18px">Desktop — selepas scroll (sticky)</div>
+        <div class="wf">
+          <div class="whdr" style="box-shadow:0 6px 18px rgba(11,37,69,.10);backdrop-filter:blur(6px);padding:9px 16px">
+            <span class="wlogo"><i></i>ARAU CARE</span><div class="wnav"><span>Utama</span><span>Tentang UPBK ▾</span><span>Perkhidmatan ▾</span><span>Pembangunan ▾</span><span>Sumber ▾</span></div>
+            <span class="wib">${I.search}</span><span class="bw p">${I.cal} TEMPAH SESI KAUNSELING</span><span class="bw n">Log Masuk</span>
+            <i class="pin" data-note="Sticky navigation: header melekat di atas semasa scroll; ketinggian mengecil (70→56px) dan bayang lembut muncul untuk memisahkan kandungan.|B7 · Sticky">B7</i>
+          </div>
+          <div style="padding:12px 16px" class="cols c3"><div class="img" style="height:60px">kandungan di-scroll</div><div class="img" style="height:60px"></div><div class="img" style="height:60px"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="h5">Mobile — menu hamburger</div>
+        <div class="phone"><div class="notch"></div>
+          <div class="whdr" style="padding:8px 10px"><span class="wlogo"><i></i>ARAU CARE</span><span class="wib" style="margin-left:auto">${I.search}</span><span class="wib">☰</span></div>
+          <div style="padding:10px;background:#fff">
+            ${['Utama','Tentang UPBK','Perkhidmatan','Pembangunan','Sumber'].map((x,i)=>`<div style="display:flex;justify-content:space-between;font-size:.62rem;font-weight:700;color:var(--navy);padding:8px 6px;border-bottom:1px solid var(--line)">${x}<span style="color:var(--muted)">${i?'▾':''}</span></div>`).join('')}
+            <div class="bw p" style="width:100%;justify-content:center;margin-top:10px;padding:9px">${I.cal} TEMPAH SESI KAUNSELING</div>
+            <div class="bw o" style="width:100%;justify-content:center;margin-top:6px;padding:9px">Log Masuk</div>
+            <div style="display:flex;justify-content:center;margin-top:8px"><span style="display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;font-size:.58rem;font-weight:800"><span style="background:var(--navy);color:#fff;padding:3px 12px">BM</span><span style="padding:3px 12px;color:var(--navy)">EN</span></span></div>
+          </div>
+          <div style="height:60px;background:var(--grey);position:relative"><span class="bw d" style="position:absolute;right:8px;bottom:8px;border-radius:99px">● Bantuan</span></div>
+          <i class="pin a" style="right:4px;top:40px" data-note="Mobile: logo kiri, carian &amp; hamburger kanan. Menu laci skrin penuh dengan butang TEMPAH SESI di bawah. Sasaran sentuh ≥44px.|B · Mobile">B9</i>
+        </div>
+      </div>
+    </div>
+    <div class="legend" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+      <div data-note="Logo ARAU CARE di sebelah kiri.|B1"><span class="pin">B1</span><span>Logo di kiri, pautan ke Utama</span></div>
+      <div data-note="Menu navigasi utama yang ringkas (5 item).|B2"><span class="pin">B2</span><span>Menu navigasi utama (5 item)</span></div>
+      <div data-note="Dropdown untuk submenu dengan keterangan ringkas.|B3"><span class="pin">B3</span><span>Dropdown submenu berkategori</span></div>
+      <div data-note="Butang khas TEMPAH SESI KAUNSELING.|B5"><span class="pin">B5</span><span>Butang khas <b>Tempah Sesi Kaunseling</b> <a class="go" data-go="f-avis">→ 05A</a></span></div>
+      <div data-note="Fungsi carian merentas portal.|B6"><span class="pin">B6</span><span>Fungsi carian (Ctrl+K) <a class="go" data-go="f-search">→ 05B</a></span></div>
+      <div data-note="Sticky navigation semasa scroll.|B7"><span class="pin">B7</span><span>Sticky navigation + bayang lembut</span></div>
+      <div data-note="Pilihan bahasa BM / EN di jalur atas header (dan dalam menu mobile).|B8"><span class="pin">B8</span><span>Pilihan bahasa <b>BM / EN</b></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 03 HOMEPAGE ===================== -->
+<section class="frame" id="f-home" data-col="1" data-code="03" data-title="Homepage" style="width:1240px">
+  <div class="fh"><span class="code">03</span><h2>Homepage — susunan seksyen</h2><span class="sec">C</span></div>
+  <div class="fb">
+    <div class="cols" style="grid-template-columns:820px 1fr;gap:24px">
+      <div class="wf">
+        <div class="bbar"><span class="d"><i></i><i></i><i></i></span><span class="u">arau-care / utama</span></div>
+        <div class="whdr"><span class="wlogo"><i></i>ARAU CARE</span><div class="wnav"><span class="on">Utama</span><span>Tentang UPBK ▾</span><span>Perkhidmatan ▾</span><span>Pembangunan ▾</span><span>Sumber ▾</span></div><span class="wib">${I.search}</span><span class="bw p">${I.cal} TEMPAH SESI KAUNSELING</span></div>
+        <!-- C1 hero -->
+        <div class="sw" style="background:linear-gradient(135deg,#fff 0%,#F4F6F8 50%,#E2F3F2 100%);padding:26px 22px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;border-top:0">
+          <div>
+            <span class="chip t">UPBK MRSM Arau · Student Wellbeing &amp; Guidance Hub</span>
+            <div style="font-size:1.6rem;font-weight:800;color:var(--navy);margin:6px 0 2px">ARAU CARE</div>
+            <div style="font-size:.86rem;font-weight:700;color:var(--teal)">Guiding Students, Empowering Futures</div><i class="pin" data-note="Tagline ARAU CARE dipaparkan besar di bawah nama: 'Guiding Students, Empowering Futures' + nama penuh Arau Counseling, Awareness, Resilience &amp; Empowerment.|C3 · Tagline">C3</i>
+            <div class="ln" style="width:90%;margin-top:10px"></div><div class="ln" style="width:70%"></div>
+            <div style="display:flex;gap:6px;margin-top:12px"><span class="bw p" id="h-cta" style="padding:8px 12px">${I.cal} Tempah Sesi Kaunseling</span><span class="bw o" style="padding:8px 12px">${I.smile} Check-in EMORA</span></div>
+            <div id="h-search" style="margin-top:10px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:.6rem;color:var(--muted)">${I.search} Cari maklumat, program, artikel… <span style="margin-left:auto" class="chip">Ctrl K</span></div>
+            <div style="margin-top:8px"><span class="chip">🔒 Sulit &amp; selamat</span><span class="chip">📅 Tempahan dalam talian</span><span class="chip">☎ Bantuan segera</span></div>
+            <i class="pin a" style="left:8px;top:8px" data-note="Hero section: tajuk besar, tagline, satu CTA utama (Tempah Sesi) + satu CTA kedua (EMORA), carian pantas, ciri kepercayaan ringkas.|C1 · Hero">C1</i>
+          </div>
+          <div style="position:relative">
+            <div class="img" style="height:190px;border-radius:18px">📷 Gambar pelajar berkualiti tinggi<br>(hanya dengan kebenaran pelajar / ibu bapa)<br>— boleh dimuat naik oleh Admin</div>
+            <div style="position:absolute;left:-14px;bottom:18px;background:#fff;border-radius:10px;box-shadow:0 8px 20px rgba(11,37,69,.12);padding:7px 9px;font-size:.56rem"><span class="st l">Diluluskan</span><div style="margin-top:3px;font-weight:700;color:var(--navy)">Sesi kaunseling · 10:30</div></div>
+            <div style="position:absolute;right:-10px;top:14px;background:#fff;border-radius:10px;box-shadow:0 8px 20px rgba(11,37,69,.12);padding:6px 9px;font-size:.56rem;font-weight:700;color:var(--sage2)">😊 Mood hari ini: Tenang</div>
+            <i class="pin a" style="right:4px;bottom:4px" data-note="Gambar pelajar berkualiti — hanya digunakan dengan kebenaran bertulis. Jika tiada, gunakan ilustrasi asli ARAU CARE. Kad terapung menunjukkan fungsi AVIS &amp; EMORA (paparan contoh).|C2 · Gambar">C2</i>
+          </div>
+        </div>
+        <!-- C4 quick access -->
+        <div class="sw"><div class="lab">Akses Pantas</div><div class="ttl">Apa yang anda perlukan hari ini?</div><i class="pin a" style="right:12px;top:12px" data-note="Butang akses pantas: 8 kad ikon — AVIS, Bantuan Segera, EMORA, Kerjaya, Kemahiran Belajar, Program, Psikoedukasi, PRS. Setiap kad membawa ke halaman sebenar.|C4 · Akses pantas">C4</i>
+          <div class="cols c4" style="gap:8px">${[['cal','AVIS'],['shield','Bantuan Segera'],['smile','EMORA'],['compass','Kerjaya'],['book','Kemahiran Belajar'],['flag','Program'],['award','Psikoedukasi'],['users','PRS']].map(x=>`<div class="tile"><div class="ib">${I[x[0]]}</div><b style="font-size:.6rem;color:var(--navy)">${x[1]}</b><div class="ln" style="width:80%;height:5px"></div></div>`).join('')}</div></div>
+        <!-- C5 services -->
+        <div class="sw" style="background:var(--grey)"><div class="lab">Perkhidmatan Utama UPBK</div><div class="ttl">Sokongan menyeluruh untuk setiap pelajar</div><i class="pin a" style="right:12px;top:12px" data-note="Perkhidmatan utama UPBK (dari kandungan rasmi yang boleh dikemas kini Admin): kaunseling individu, kelompok, bimbingan akademik, kerjaya, sokongan emosi, intervensi psikososial.|C5 · Perkhidmatan">C5</i>
+          <div class="cols c3" style="gap:8px">${['Kaunseling Individu','Kaunseling Kelompok','Bimbingan Akademik','Bimbingan Kerjaya','Sokongan Emosi','Intervensi Psikososial'].map(x=>`<div class="tile" style="display:flex;gap:7px;align-items:center"><div class="ib" style="margin:0">${I.msg}</div><div style="flex:1"><b style="font-size:.6rem;color:var(--navy)">${x}</b><div class="ln" style="width:85%;height:5px"></div></div></div>`).join('')}</div></div>
+        <!-- C6 AVIS -->
+        <div class="sw" id="h-avis" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center"><i class="pin a" style="right:12px;top:12px" data-note="AVIS dipaparkan sebagai fungsi utama: penerangan 4 langkah + paparan contoh kad status + CTA. → Aliran 05A|C6 · AVIS">C6</i>
+          <div><div class="lab">Fungsi Utama · AVIS</div><div class="ttl">Tempah sesi kaunseling dalam 4 langkah</div>
+            ${['Log masuk','Isi borang ringkas','Notifikasi kepada kaunselor','Semak status'].map((x,i)=>`<div style="display:flex;gap:6px;align-items:center;font-size:.6rem;margin:4px 0"><span style="width:16px;height:16px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.5rem">${i+1}</span>${x}</div>`).join('')}
+            <span class="bw p" style="margin-top:6px">Tempah Sekarang →</span></div>
+          <div class="tile" style="border-radius:14px;padding:12px;box-shadow:0 8px 20px rgba(11,37,69,.08)"><div style="display:flex;justify-content:space-between;font-size:.56rem;color:var(--muted);font-weight:800">AVIS-20260115-XXXX <span class="st j">Dijadual semula</span></div><div class="ln n" style="width:60%;margin-top:8px"></div><div class="ln" style="width:80%"></div>
+            <div style="display:flex;gap:4px;margin-top:8px"><span class="st m">Menunggu</span><span class="st l">Diluluskan</span><span class="st s">Selesai</span></div><div class="cap" style="font-size:.52rem;margin-top:4px">Paparan contoh</div></div>
+        </div>
+        <!-- C7 EMORA -->
+        <div class="sw" style="background:linear-gradient(135deg,#EEF4EC,#fff);display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:center"><i class="pin a" style="right:12px;top:12px" data-note="EMORA sebagai ruang kesejahteraan emosi: nada tenang (sage), pilihan emosi, latihan pernafasan. Rekod mood adalah peribadi.|C7 · EMORA">C7</i>
+          <div><div class="lab" style="color:var(--sage2)">EMORA · Emotional Wellness Space</div><div class="ttl">Bagaimana perasaan anda hari ini?</div><div class="ln" style="width:85%"></div><span class="bw" style="background:var(--sage2);color:#fff;margin-top:6px">Mula check-in</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${['😊 Gembira','😌 Tenang','🤩 Teruja','😩 Penat','😟 Risau','😢 Sedih','😠 Marah','😕 Keliru'].map(x=>`<div class="tile" style="text-align:center;font-size:.56rem;font-weight:700;padding:6px 2px">${x}</div>`).join('')}</div>
+        </div>
+        <!-- C8 announcements -->
+        <div class="sw"><div class="lab">Pengumuman Terkini</div><div class="ttl">Makluman rasmi UPBK</div><i class="pin a" style="right:12px;top:12px" data-note="Pengumuman terkini: 3 kad dengan tarikh, tajuk, ringkasan &amp; pautan — dikemas kini oleh Admin / Kaunselor melalui CMS.|C8 · Pengumuman">C8</i>
+          <div class="cols c3" style="gap:8px">${[1,2,3].map(()=>`<div class="tile"><span class="chip t">12 Jan 2026</span><div class="ln n" style="width:80%;margin-top:6px"></div><div class="ln" style="width:95%"></div><div class="ln" style="width:60%"></div></div>`).join('')}</div></div>
+        <!-- C9 programs -->
+        <div class="sw" id="h-prog" style="background:var(--grey)"><div class="lab">Program &amp; Aktiviti</div><div class="ttl" style="display:flex;justify-content:space-between">Program Akan Datang <span class="bw o">Lihat kalendar →</span></div><i class="pin a" style="right:12px;top:40px" data-note="Program &amp; aktiviti terkini: kad dengan poster, tarikh, lokasi dan status + pautan ke kalendar program. → Aliran 05C|C9 · Program">C9</i>
+          <div class="cols c3" style="gap:8px">${[1,2,3].map(()=>`<div class="tile" style="padding:0;overflow:hidden"><div class="img" style="height:46px;border-radius:0">poster</div><div style="padding:7px"><span class="chip t">Akan Datang</span><div class="ln n" style="width:80%"></div><div class="ln" style="width:55%"></div></div></div>`).join('')}</div></div>
+        <!-- C10 quick links -->
+        <div class="sw"><div class="lab">Quick Links</div><i class="pin a" style="right:12px;top:10px" data-note="Bahagian quick links: pautan pantas ke halaman yang kerap dicari — FAQ, Talian bantuan, Galeri, Takwim, Hubungi, Notis privasi.|C10 · Quick links">C10</i>
+          <div>${['Soalan Lazim','Talian Bantuan','Galeri Aktiviti','Takwim Program','Psikoedukasi','Hubungi UPBK','Notis Privasi'].map(x=>`<span class="chip" style="font-size:.6rem;padding:5px 10px;border:1px solid var(--line);background:#fff">${x} →</span>`).join('')}</div></div>
+        <!-- C11 footer -->
+        <div style="background:var(--navy);padding:16px 18px;position:relative"><i class="pin a" style="right:12px;top:10px" data-note="Footer lengkap &amp; sama di semua halaman: logo + slogan, Perkhidmatan, Sumber, Pautan pantas, Hubungi (alamat, telefon, e-mel, waktu operasi rasmi), media sosial, notis privasi &amp; hak cipta.|C11 · Footer">C11</i>
+          <div class="cols" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:12px">${[0,1,2,3,4].map(i=>`<div>${i?'<div class="ln w" style="width:50%;height:6px"></div>':'<span class="wlogo" style="color:#fff"><i></i>ARAU CARE</span>'}<div class="ln w" style="width:80%;opacity:.4"></div><div class="ln w" style="width:65%;opacity:.4"></div><div class="ln w" style="width:72%;opacity:.4"></div></div>`).join('')}</div>
+          <div style="border-top:1px solid rgba(255,255,255,.12);margin-top:10px;padding-top:6px;font-size:.52rem;color:#8ea5bd;text-align:center">© UPBK MRSM Arau · Notis Privasi · Kembali ke atas ↑</div></div>
+      </div>
+      <div class="legend">
+        <div class="h5">Seksyen homepage (atas → bawah)</div>
+        <div data-note="Hero: tajuk, tagline, CTA &amp; carian.|C1"><span class="pin">C1</span><span><b>Hero section</b> menarik — tajuk besar, 2 CTA, carian pantas.</span></div>
+        <div data-note="Gambar pelajar berkualiti, dengan kebenaran.|C2"><span class="pin">C2</span><span><b>Gambar pelajar berkualiti</b> (dengan kebenaran) / ilustrasi asli.</span></div>
+        <div data-note="Tagline ARAU CARE.|C3"><span class="pin">C3</span><span><b>Tagline</b> “Guiding Students, Empowering Futures”.</span></div>
+        <div data-note="Akses pantas 8 kad.|C4"><span class="pin">C4</span><span><b>Butang akses pantas</b> — 8 kad ikon.</span></div>
+        <div data-note="Perkhidmatan utama UPBK.|C5"><span class="pin">C5</span><span><b>Perkhidmatan utama UPBK</b>.</span></div>
+        <div data-note="AVIS fungsi utama.|C6"><span class="pin">C6</span><span><b>AVIS</b> sebagai fungsi utama <a class="go" data-go="f-avis">→ 05A</a></span></div>
+        <div data-note="EMORA ruang kesejahteraan emosi.|C7"><span class="pin">C7</span><span><b>EMORA</b> — ruang kesejahteraan emosi.</span></div>
+        <div data-note="Pengumuman terkini.|C8"><span class="pin">C8</span><span><b>Pengumuman terkini</b>.</span></div>
+        <div data-note="Program &amp; aktiviti terkini.|C9"><span class="pin">C9</span><span><b>Program &amp; aktiviti terkini</b> <a class="go" data-go="f-prog">→ 05C</a></span></div>
+        <div data-note="Quick links.|C10"><span class="pin">C10</span><span><b>Quick links</b>.</span></div>
+        <div data-note="Footer lengkap.|C11"><span class="pin">C11</span><span><b>Footer lengkap</b> — sama di semua halaman.</span></div>
+        <div class="h5" style="margin-top:14px">Ritma visual</div>
+        <div class="cap" style="cursor:default">Latar seksyen berselang <b>putih ↔ light grey</b>; setiap seksyen: <i>eyebrow</i> (caption teal) → tajuk H2 → kandungan → satu CTA. Jarak seksyen 72px.</div>
+        <div class="h5" style="margin-top:14px">Butang Bantuan Segera</div>
+        <div class="cap" style="cursor:default">Butang merah terapung di penjuru kanan bawah pada <b>setiap halaman</b> — satu-satunya penggunaan warna merah.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 04 TEMPLAT HALAMAN ===================== -->
+<section class="frame" id="f-tpl" data-col="2" data-code="04" data-title="Templat Halaman Standard" style="width:700px">
+  <div class="fh"><span class="code">04</span><h2>Templat Halaman Standard</h2><span class="sec">F</span></div>
+  <div class="fb">
+    <div class="wf">
+      <div class="whdr"><span class="wlogo"><i></i>ARAU CARE</span><div class="wnav"><span>Utama</span><span class="on">Tentang UPBK ▾</span><span>…</span></div><span class="wib">${I.search}</span><span class="bw p">TEMPAH SESI</span></div>
+      <div style="padding:16px;background:linear-gradient(135deg,#F4F6F8,#E2F3F2);position:relative">
+        <div style="font-size:.56rem;color:var(--muted)"><span style="color:var(--teal);font-weight:700">Utama</span> / Tentang UPBK / Profil UPBK</div><i class="pin a" style="left:186px;top:10px" data-note="Breadcrumb navigation di setiap halaman — 'Utama' sentiasa pautan pertama (pautan kembali ke halaman utama).|F2 · Breadcrumb">F2</i>
+        <div style="font-size:1rem;font-weight:800;color:var(--navy);margin-top:4px">Profil UPBK</div><div class="ln" style="width:55%"></div>
+        <i class="pin a" style="left:110px;top:30px" data-note="Tajuk halaman yang jelas (H1) + ayat pengenalan ringkas.|F1 · Tajuk">F1</i>
+      </div>
+      <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;padding:14px">
+        <div class="tile" style="font-size:.56rem;line-height:2"><b style="color:var(--muted);font-size:.5rem;letter-spacing:1px">KANDUNGAN</b><br>01 · Pengenalan<br>02 · Visi &amp; Misi<br>03 · Organisasi<br>04 · Kaunselor</div>
+        <div style="position:relative">
+          <div class="lab" style="font-size:.5rem;font-weight:800;color:var(--teal);letter-spacing:1px">02 · VISI &amp; MISI</div><div class="ln n h" style="width:40%"></div><div class="ln" style="width:95%"></div><div class="ln" style="width:85%"></div>
+          <i class="pin a" style="right:0;top:0" data-note="Section heading konsisten: nombor + eyebrow caption + H2 — sama di semua halaman.|F3 · Section heading">F3</i>
+          <div class="cols c3" style="gap:6px;margin-top:10px"><div class="tile"><div class="ib">${I.users}</div><div class="ln" style="width:80%"></div></div><div class="tile"><div class="ib">${I.book}</div><div class="ln" style="width:70%"></div></div><div class="tile"><div class="ib">${I.flag}</div><div class="ln" style="width:75%"></div></div></div>
+          <div class="tile" style="margin-top:8px;padding:0;overflow:hidden;font-size:.52rem"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--grey);font-weight:800;padding:5px 7px;color:var(--muted)"><span>Jawatan</span><span>Nama</span><span>Bidang</span></div>${[1,2].map(()=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;padding:5px 7px;border-top:1px solid var(--line)"><span class="ln" style="width:70%"></span><span class="ln" style="width:60%"></span><span class="ln" style="width:50%"></span></div>`).join('')}</div>
+          <div class="cols c4" style="gap:5px;margin-top:8px">${[1,2,3,4].map(()=>`<div class="img" style="height:34px"></div>`).join('')}</div>
+          <i class="pin a" style="right:0;top:84px" data-note="Kandungan disusun mengikut kategori menggunakan kad, jadual, galeri dan infografik apabila sesuai.|F4 · Komponen kandungan">F4</i>
+          <div style="margin-top:10px;font-size:.6rem;font-weight:700;color:var(--teal)">← Kembali ke Utama</div><i class="pin a" style="left:110px;bottom:-4px" data-note="Pautan kembali ke halaman utama di hujung kandungan (selain breadcrumb).|F5 · Kembali">F5</i>
+        </div>
+      </div>
+      <div style="background:var(--navy);height:34px;position:relative"><i class="pin a" style="right:10px;top:7px" data-note="Footer yang sama pada semua halaman.|F6 · Footer">F6</i></div>
+    </div>
+    <div class="legend" style="grid-template-columns:1fr 1fr;margin-top:14px">
+      <div data-note="Tajuk halaman jelas.|F1"><span class="pin">F1</span><span>Tajuk halaman yang jelas</span></div>
+      <div data-note="Breadcrumb.|F2"><span class="pin">F2</span><span>Breadcrumb navigation</span></div>
+      <div data-note="Section heading konsisten.|F3"><span class="pin">F3</span><span>Section heading konsisten</span></div>
+      <div data-note="Kad, jadual, galeri &amp; infografik.|F4"><span class="pin">F4</span><span>Kad · jadual · galeri · infografik</span></div>
+      <div data-note="Pautan kembali ke Utama.|F5"><span class="pin">F5</span><span>Pautan kembali ke halaman utama</span></div>
+      <div data-note="Footer seragam.|F6"><span class="pin">F6</span><span>Footer sama di semua halaman</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 06 FUNGSI PROFESIONAL ===================== -->
+<section class="frame" id="f-func" data-col="2" data-code="06" data-title="Fungsi Profesional" style="width:700px">
+  <div class="fh"><span class="code">06</span><h2>Fungsi Profesional — peta modul</h2><span class="sec">G</span></div>
+  <div class="fb"><div class="lane" style="height:470px">
+    <div class="scr st0" id="g-hub" style="left:250px;top:180px;width:160px"><div class="sb">PORTAL</div><div class="bd" style="height:70px;display:grid;place-items:center;text-align:center"><b style="color:var(--navy);font-size:.9rem">ARAU CARE</b><span class="cap" style="font-size:.6rem">Kawalan akses peranan (RBAC)</span></div></div>
+    ${[['g1',0,0,'cal','Sistem AVIS','Tempahan sesi kaunseling · /avis','Pelajar menempah; kaunselor meluluskan, menjadual semula, menyelesaikan. Status: Menunggu Pengesahan, Diluluskan, Dijadualkan Semula, Selesai.','f-avis'],
+       ['g2',245,0,'search','Carian Kandungan','Halaman, artikel, program · Ctrl+K','Carian merentas kandungan dengan hasil mengikut kategori dan sorotan kata kunci.','f-search'],
+       ['g3',490,0,'cal','Kalendar Program','Kad · kalendar · takwim · .ics','Paparan kad, kalendar bulanan dan takwim tahunan; muat turun acara ke kalendar peribadi.','f-prog'],
+       ['g4',0,180,'image','Galeri Aktiviti','Gambar & video · kebenaran','Galeri ditapis tahun/jenis; hanya media dengan kebenaran penerbitan.','f-prog'],
+       ['g5',490,180,'chart','Dashboard Pentadbir','KPI · carta · laporan','Ringkasan KPI, carta, laporan CSV/PDF dan log aktiviti.','f-admin'],
+       ['g6',0,360,'edit','Pengurusan Kandungan','CMS · draf → semakan → terbit','Kandungan halaman, pengumuman, program, artikel, galeri — dengan aliran kelulusan.','f-admin'],
+       ['g7',245,360,'bell','Notifikasi Sistem','Loceng · status · amaran','Notifikasi dalam portal untuk perubahan status tempahan, bantuan segera dan semakan kandungan.','f-admin'],
+       ['g8',490,360,'shield','Kawalan Akses','Pelawat · Pelajar · Admin/Kaunselor','Akses mengikut peranan; rekod sesi sulit hanya untuk kaunselor berkaitan.','f-admin']]
+      .map(([id,x,y,icn,t,s,n,go])=>`<div class="scr" id="${id}" style="left:${x}px;top:${y}px;width:170px" data-note="${n}|G · ${t}"><div class="sb">${I[icn]} ${t}</div><div class="ft" style="border:0;min-height:0;padding:8px 10px">${s}<br><a class="go" data-go="${go}" style="margin-top:5px">lihat aliran →</a></div></div>`).join('')}
+  </div></div>
+</section>
+
+<!-- ===================== 07 RESPONSIF ===================== -->
+<section class="frame" id="f-resp" data-col="3" data-code="07" data-title="Responsif & Mesra Telefon" style="width:820px">
+  <div class="fh"><span class="code">07</span><h2>Responsif &amp; Mesra Telefon Pintar</h2><span class="sec">D</span></div>
+  <div class="fb" style="display:flex;gap:18px;align-items:flex-start">
+    ${[['Desktop ≥1080px',330,4,'Menu penuh + CTA'],['Tablet 640–1080px',220,2,'Hamburger, grid 2 lajur'],['Mobile ≤640px',150,1,'Grid 1 lajur, butang penuh lebar']].map(([t,w,c,n])=>`<div style="width:${w}px" data-note="${t}: ${n}. Kandungan sama, susun atur menyesuaikan.|D · Responsif"><div class="h5">${t}</div><div class="wf"><div class="whdr" style="padding:6px 8px"><span class="wlogo" style="font-size:.5rem"><i style="width:14px;height:14px"></i>${w>200?'ARAU CARE':''}</span>${c>2?'<div class="wnav" style="font-size:.45rem"><span>Utama</span><span>Tentang</span><span>Perkhidmatan</span></div><span class="bw p" style="font-size:.45rem;padding:3px 5px">TEMPAH</span>':'<span class="wib" style="margin-left:auto;width:16px;height:16px">☰</span>'}</div>
+      <div style="padding:10px;background:linear-gradient(135deg,#fff,#E2F3F2)"><div class="ln n h" style="width:60%"></div><div class="ln" style="width:80%"></div><span class="bw p" style="${c===1?'display:flex;justify-content:center;':''}font-size:.45rem">Tempah Sesi</span></div>
+      <div style="padding:8px;display:grid;grid-template-columns:repeat(${c},1fr);gap:5px">${Array(c===1?3:c*2).fill('<div class="tile" style="height:30px;padding:4px"><div class="ib" style="width:12px;height:12px"></div></div>').join('')}</div>
+      <div style="background:var(--navy);height:20px"></div></div><p class="cap">${n}</p></div>`).join('')}
+  </div>
+</section>
+
+<!-- ===================== 08 UI/UX STANDARD ===================== -->
+<section class="frame" id="f-ux" data-col="3" data-code="08" data-title="Standard UI/UX" style="width:820px">
+  <div class="fh"><span class="code">08</span><h2>Standard UI/UX — keadaan &amp; maklum balas</h2><span class="sec">D</span></div>
+  <div class="fb">
+    <div class="cols c3">
+      <div data-note="Loading state: spinner pada butang semasa menghantar (butang dinyahaktif untuk elak hantar berganda), skeleton semasa kandungan dimuatkan, bar kemajuan nipis semasa tukar halaman.|D · Loading"><div class="h5">Loading state</div>
+        <div class="tile"><span class="bw p" style="opacity:.75"><span class="spin" style="width:10px;height:10px;border-width:2px;margin:0"></span> Menghantar…</span>
+        <div style="margin-top:10px"><div class="ln" style="background:linear-gradient(90deg,#E3E8ED,#F1F4F6,#E3E8ED);width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div></div><div class="cap" style="font-size:.6rem">Skeleton kandungan</div></div></div>
+      <div data-note="Confirmation message: toast kejayaan dengan maklumat penting (No. rujukan). Dialog pengesahan untuk tindakan yang tidak boleh diundur (batal, padam).|D · Pengesahan"><div class="h5">Confirmation message</div>
+        <div class="toastw">✓ Permohonan dihantar · AVIS-20260115-XXXX</div>
+        <div class="tile" style="margin-top:8px"><b style="font-size:.62rem;color:var(--navy)">Batal temu janji?</b><div class="cap" style="font-size:.56rem">Tindakan ini tidak boleh diundur.</div><div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px"><span class="bw o">Tidak</span><span class="bw d">Ya, batal</span></div></div></div>
+      <div data-note="Borang mudah diisi: label di atas medan, tanda * untuk wajib, maklumat diisi automatik dari profil, ralat ditunjuk serta-merta di medan berkaitan, slot masa hanya yang tersedia.|D · Borang"><div class="h5">Borang mudah diisi</div>
+        <div class="tile" style="font-size:.58rem"><b style="color:var(--navy)">Nama penuh <span style="color:var(--coral)">*</span></b><div style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin:3px 0 6px">Diisi automatik</div>
+        <b style="color:var(--navy)">Tarikh <span style="color:var(--coral)">*</span></b><div style="border:1.5px solid var(--coral);border-radius:6px;padding:4px 6px;margin-top:3px;color:var(--muted)">dd/mm/yyyy</div><div style="color:var(--coral);font-size:.52rem;margin-top:2px">Sila pilih tarikh</div></div></div>
+    </div>
+    <div class="cols c2" style="margin-top:16px">
+      <div><div class="h5">Navigasi &amp; fungsi</div>
+        <div class="chk">Navigasi mudah difahami — maksimum 2 klik ke mana-mana fungsi</div>
+        <div class="chk">Setiap butang mempunyai fungsi sebenar (tiada butang hiasan)</div>
+        <div class="chk">Setiap menu membawa ke halaman yang betul (diuji automatik)</div>
+        <div class="chk">Keadaan kosong (empty state) dengan tindakan seterusnya</div>
+      </div>
+      <div><div class="h5">Bahasa &amp; aksesibiliti</div>
+        <div class="chk">Pilihan bahasa BM / EN di header — menu, butang &amp; mesej sistem diterjemah</div>
+        <div class="chk">BM sebagai bahasa lalai; pilihan bahasa disimpan</div>
+        <div class="chk">Navigasi papan kekunci, fokus jelas, pautan “langkau ke kandungan”</div>
+        <div class="chk">Teks alt pada gambar, label pada semua medan borang</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 05A AVIS FLOW ===================== -->
+<section class="frame" id="f-avis" data-col="L" data-code="05A" data-title="Aliran AVIS" style="width:1700px">
+  <div class="fh"><span class="code">05A</span><h2>Aliran Pengguna — Tempahan Sesi Kaunseling (AVIS)</h2><span class="sec">D · G</span></div>
+  <div class="fb"><div class="lane" id="lane-avis" style="height:450px"></div></div>
+</section>
+<section class="frame" id="f-search" data-col="L" data-code="05B" data-title="Aliran Carian" style="width:1700px">
+  <div class="fh"><span class="code">05B</span><h2>Aliran Pengguna — Carian Kandungan</h2><span class="sec">B · G</span></div>
+  <div class="fb"><div class="lane" id="lane-search" style="height:450px"></div></div>
+</section>
+<section class="frame" id="f-prog" data-col="L" data-code="05C" data-title="Aliran Program & Galeri" style="width:1700px">
+  <div class="fh"><span class="code">05C</span><h2>Aliran Pengguna — Kalendar Program &amp; Galeri Aktiviti</h2><span class="sec">G</span></div>
+  <div class="fb"><div class="lane" id="lane-prog" style="height:440px"></div></div>
+</section>
+<section class="frame" id="f-admin" data-col="L" data-code="05D" data-title="Aliran Admin & Kawalan Akses" style="width:1700px">
+  <div class="fh"><span class="code">05D</span><h2>Aliran Pentadbir — Kawalan Akses, Pengurusan Kandungan &amp; Notifikasi</h2><span class="sec">G</span></div>
+  <div class="fb"><div class="lane" id="lane-admin" style="height:660px"></div></div>
+</section>
+</script>
+</div></div>
+
+<div class="hint" id="hint">Seret latar untuk pan · Roda tetikus untuk scroll · <b>Ctrl + roda</b> untuk zum · Seret tajuk papan untuk alih · Klik elemen untuk butiran</div>
+
+<script>
+/* ---------- ikon (diisi ke dalam templat ${I.x}) ---------- */
+const P={cal:'<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2.2.6 3.5 2.4 3.5 5.4"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ award:'<circle cx="12" cy="8.5" r="5.5"/><path d="M8.5 13 7 22l5-3 5 3-1.5-9"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',bell:'<path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 3 8.5 3 8.5H3s3-2 3-8.5"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+ shield:'<path d="M12 21.5s8-3.8 8-10V5l-8-3-8 3v6.5c0 6.2 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ image:'<rect x="3" y="3.5" width="18" height="17" rx="2"/><circle cx="8.5" cy="9" r="1.8"/><path d="m21 15.5-5-5L5 20.5"/>',chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',check:'<path d="M20 6 9 17l-5-5"/>'};
+const I={};for(const k in P)I[k]=`<svg class="i" viewBox="0 0 24 24">${P[k]}</svg>`;
+/* isi templat ${...} dalam HTML statik */
+const world=document.getElementById('world');
+world.insertAdjacentHTML('beforeend',Function('I','return `'+document.getElementById('tpl').textContent+'`')(I));
+</script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- primitif skrin aliran ---------- */
+const L=(w,c='')=>`<div class="ln ${c}" style="width:${w}%"></div>`;
+const B=(t,c='p')=>`<span class="bw ${c}">${t}</span>`;
+const scr=(id,x,y,title,body,cap,note,cls='')=>({id,x,y,type:'scr',title,body,cap,note,cls});
+const dec=(id,x,y,text,note)=>({id,x,y,type:'dec',text,note});
+const LANES={
+ 'lane-avis':{nodes:[
+  scr('a1',10,40,'Utama',`<div style="font-size:.7rem;font-weight:800;color:var(--navy)">ARAU CARE</div>${L(80)}${L(60)}<div style="margin-top:8px">${B(I.cal+' TEMPAH SESI KAUNSELING')}</div>`,'<b>Mula</b>Klik butang Tempah Sesi (header / hero / AVIS)','Titik masuk: butang khas di header, CTA hero atau seksyen AVIS di homepage.','st0'),
+  dec('d1',265,72,'Sudah log masuk?','Semakan sesi pengguna. Pelawat diminta log masuk; selepas berjaya terus kembali ke borang (return-to).'),
+  scr('a2',430,250,'Log Masuk',`<div style="font-size:.6rem;font-weight:800;color:var(--navy)">Log Masuk</div><div class="tile" style="padding:4px;margin:4px 0">${L(70)}</div><div class="tile" style="padding:4px;margin:4px 0">${L(50)}</div>${B('Log Masuk','n')}`,'<b>Log masuk pelajar</b>ID &amp; kata laluan; kunci selepas 5 cubaan gagal','Log masuk dengan ID pelajar. Akaun dikunci sementara selepas cubaan gagal berulang. Sesi tamat jika tidak aktif.'),
+  scr('a3',680,40,'Borang Tempahan',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${['Nama ✓','No. maktab ✓','Perkhidmatan','Kaunselor','Tarikh','Masa'].map(x=>`<div class="tile" style="padding:3px 5px;font-size:.5rem">${x}</div>`).join('')}</div><div style="font-size:.5rem;margin-top:4px">☑ Akuan kerahsiaan</div>`,'<b>Isi borang</b>Maklumat diisi automatik; slot masa yang tersedia sahaja','Borang mudah diisi: maklumat pelajar diisi automatik, slot masa ditapis mengikut ketersediaan kaunselor, ralat ditunjuk di medan.'),
+  scr('a4',930,40,'Menghantar…',`<div style="display:grid;place-items:center;height:100%"><div><div class="spin"></div><div style="font-size:.56rem;color:var(--teal);font-weight:700;margin-top:6px;text-align:center">Menghantar permohonan…</div></div></div>`,'<b>Loading state</b>Butang dinyahaktif, spinner dipaparkan','Loading state: elak hantar berganda, maklum balas visual serta-merta.','load'),
+  scr('a5',1180,40,'Berjaya',`<div style="text-align:center"><div style="width:26px;height:26px;border-radius:50%;background:var(--greensoft);color:var(--green);display:grid;place-items:center;margin:2px auto">${I.check}</div><div style="font-size:.58rem;font-weight:800;color:var(--navy)">AVIS-20260115-XXXX</div><span class="st m">Menunggu Pengesahan</span></div><div class="toastw" style="margin-top:6px">✓ Permohonan dihantar</div>`,'<b>Confirmation message</b>No. rujukan + status awal','Mesej pengesahan dengan nombor rujukan unik dan status Menunggu Pengesahan.','ok'),
+  scr('a6',1430,40,'Tempahan Saya',`<div class="tile" style="padding:5px"><div style="display:flex;justify-content:space-between;font-size:.5rem;font-weight:800;color:var(--muted)">AVIS-…<span class="st l">Diluluskan</span></div>${L(70,'n')}${L(50)}</div><div style="margin-top:4px;display:flex;gap:3px">${B('Pinda','o')}${B('Batal','o')}</div>`,'<b>Semak status</b>Pinda / batal / terima slot baharu / maklum balas','Pelajar menyemak status: Menunggu Pengesahan → Diluluskan / Dijadualkan Semula → Selesai.','ok'),
+  scr('a7',1180,255,'Dashboard Kaunselor',`<div style="font-size:.56rem;font-weight:800;color:var(--navy)">Permohonan baharu 🔔</div>${L(80)}<div style="display:flex;gap:3px;margin-top:6px;flex-wrap:wrap">${B('Luluskan')}${B('Jadual semula','o')}${B('Rujuk','o')}</div>`,'<b>Kaunselor bertindak</b>Notifikasi diterima; status dikemas kini','Kaunselor menerima notifikasi sistem dan meluluskan / menjadualkan semula / merujuk. Pelajar dimaklumkan.')
+ ],edges:[['a1','d1'],['d1','a3','Ya'],['d1','a2','Tidak','no'],['a2','a3','Berjaya'],['a3','a4','Hantar'],['a4','a5'],['a5','a6','Lihat status'],['a5','a7','Notifikasi'],['a7','a6','Status dikemas kini']]},
+ 'lane-search':{nodes:[
+  scr('s1',10,40,'Header',`<div class="whdr" style="padding:4px;border:1px solid var(--line);border-radius:6px"><span class="wlogo" style="font-size:.5rem"><i style="width:12px;height:12px"></i>ARAU</span><span class="wib" style="margin-left:auto;border-color:var(--teal);color:var(--teal)">${I.search}</span></div><div class="chip" style="margin-top:8px">Ctrl + K</div> <div class="chip">/</div>`,'<b>Mula</b>Klik ikon carian atau tekan Ctrl+K','Carian boleh diakses dari setiap halaman — ikon header, carian hero, atau pintasan papan kekunci.','st0'),
+  scr('s2',265,40,'Overlay Carian',`<div class="tile" style="padding:5px;display:flex;gap:4px;align-items:center;font-size:.52rem;color:var(--muted)">${I.search} Taip untuk mencari…</div><div style="font-size:.5rem;font-weight:800;color:var(--muted);margin-top:6px">CADANGAN POPULAR</div><span class="chip">AVIS</span><span class="chip">Stres</span><span class="chip">Kerjaya</span>`,'<b>Overlay carian</b>Fokus automatik + cadangan popular','Overlay carian dibuka dengan fokus automatik pada input; cadangan popular dipaparkan sebelum menaip. Esc untuk tutup.'),
+  scr('s3',520,40,'Menaip…',`<div class="tile" style="padding:5px;font-size:.52rem"><b>stres</b>|</div><div style="margin-top:6px"><div class="ln" style="background:linear-gradient(90deg,#E3E8ED,#F1F4F6,#E3E8ED);width:90%"></div>${L(70)}${L(80)}</div>`,'<b>Hasil langsung</b>Dikemas kini semasa menaip (debounce)','Hasil dikemas kini secara langsung (debounce ~250ms) dengan skeleton ringkas.','load'),
+  dec('d2',775,72,'Ada hasil?','Jika tiada padanan, paparkan empty state dengan cadangan — jangan biarkan pengguna buntu.'),
+  scr('s4',940,40,'Hasil Carian',`${['Halaman','Artikel','Program'].map(x=>`<div style="font-size:.48rem;font-weight:800;color:var(--teal);margin-top:3px">${x.toUpperCase()}</div><div style="font-size:.52rem">… <mark>stres</mark> …</div>`).join('')}`,'<b>Hasil mengikut kategori</b>Kata kunci disorot','Hasil dikumpulkan mengikut kategori (Halaman, Perkhidmatan, Artikel, Program, Kerjaya) dengan kata kunci disorot.','ok'),
+  scr('s5',1190,40,'Halaman Sasaran',`<div style="font-size:.5rem;color:var(--muted)">Utama / Psikoedukasi</div>${L(60,'n h')}<div style="box-shadow:0 0 0 2px var(--teal2);border-radius:6px;padding:3px;margin-top:4px">${L(90)}${L(70)}</div>`,'<b>Seksyen disorot</b>Terus ke bahagian berkaitan','Pengguna dibawa terus ke halaman dan seksyen berkaitan, yang disorot seketika.','ok'),
+  scr('s6',940,255,'Tiada Hasil',`<div style="text-align:center;font-size:.56rem;color:var(--muted)">Tiada padanan untuk “xyz”</div><div style="margin-top:6px"><span class="chip">FAQ</span><span class="chip">Hubungi UPBK</span><span class="chip">Psikoedukasi</span></div>`,'<b>Empty state</b>Cadangan pautan &amp; cuba kata lain','Empty state yang membantu: semakan ejaan, pautan popular dan pautan hubungi UPBK.','bad')
+ ],edges:[['s1','s2','Klik'],['s2','s3','Taip'],['s3','d2'],['d2','s4','Ya'],['d2','s6','Tidak','no'],['s4','s5','Pilih hasil'],['s6','s3','Cuba kata lain','alt','under']]},
+ 'lane-prog':{nodes:[
+  scr('p1',10,40,'Menu Sumber ▾',`<div class="tile" style="padding:4px;font-size:.52rem;line-height:1.9">${I.book} Info &amp; Psikoedukasi<br><b style="color:var(--teal)">${I.flag} Program &amp; Aktiviti</b><br>${I.award} Pencapaian &amp; Galeri</div>`,'<b>Mula</b>Dropdown Sumber / seksyen Program di homepage','Titik masuk: menu Sumber atau seksyen Program &amp; Aktiviti di homepage.','st0'),
+  scr('p2',265,40,'Program & Aktiviti',`<div style="display:flex;gap:3px">${B('Kad')}${B('Kalendar','o')}${B('Takwim','o')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px">${[1,2].map(()=>`<div class="tile" style="padding:3px"><div class="img" style="height:24px"></div>${L(70)}</div>`).join('')}</div>`,'<b>Senarai program</b>Tapis tahun, bulan, kategori, status','Paparan kad, kalendar bulanan, takwim tahunan dan statistik — dengan penapis.'),
+  scr('p3',520,40,'Kalendar Bulanan',`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">${Array(21).fill(0).map((_,i)=>`<div style="height:12px;border-radius:2px;background:${i===9||i===16?'var(--teal)':'#EEF2F5'}"></div>`).join('')}</div>`,'<b>Kalendar program</b>Acara ditanda pada tarikh','Kalendar program bulanan; acara ditanda mengikut tarikh. Navigasi bulan sebelum/seterusnya.'),
+  scr('p4',775,40,'Butiran Program',`<div class="img" style="height:34px">poster</div>${L(70,'n')}<div style="font-size:.5rem">📍 Lokasi · 🎯 Sasaran</div><div style="margin-top:3px">${B('+ Tambah ke kalendar (.ics)','o')}</div>`,'<b>Modal butiran</b>Objektif, lokasi, sasaran, galeri','Modal butiran program: objektif, lokasi, sasaran, laporan &amp; galeri; muat turun .ics.','ok'),
+  scr('p5',265,250,'Galeri Aktiviti',`<div style="display:flex;gap:3px">${B('Tahun ▾','o')}${B('Jenis ▾','o')}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:5px">${Array(6).fill('<div class="img" style="height:22px"></div>').join('')}</div>`,'<b>Galeri</b>Tapis tahun / jenis program','Galeri aktiviti ditapis tahun &amp; jenis; hanya media dengan kebenaran penerbitan.'),
+  scr('p6',520,250,'Lightbox',`<div style="background:rgba(11,37,69,.85);border-radius:6px;height:88px;display:grid;place-items:center"><div class="img" style="width:80%;height:60px">gambar / video</div></div>`,'<b>Lightbox</b>Gambar besar / video YouTube','Lightbox untuk gambar besar dan video terbenam, dengan keterangan.','ok'),
+  scr('p7',775,250,'Pencapaian & Infografik',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">${['Program','Sesi selesai','Bahan','Anugerah'].map(x=>`<div class="tile" style="padding:3px;font-size:.48rem"><b style="font-size:.7rem;color:var(--navy)">—</b><br>${x}</div>`).join('')}</div>`,'<b>Infografik tahunan</b>Dikira automatik dari data sebenar','Infografik dikira daripada data sistem — tiada statistik rekaan.')
+ ],edges:[['p1','p2','Program'],['p1','p5','Galeri'],['p2','p3','Paparan kalendar'],['p3','p4','Klik acara'],['p5','p6','Klik item'],['p6','p7','Tab Pencapaian']]},
+ 'lane-admin':{nodes:[
+  scr('m1',10,190,'Log Masuk Staf',`<div style="font-size:.6rem;font-weight:800;color:var(--navy)">Log Masuk</div><div class="tile" style="padding:4px;margin:4px 0">${L(70)}</div><div class="tile" style="padding:4px;margin:4px 0">${L(50)}</div>${B(I.lock+' Log Masuk','n')}`,'<b>Mula</b>Log masuk dengan ID kakitangan','Kawalan akses bermula di log masuk; peranan menentukan menu dan halaman yang boleh dibuka.','st0'),
+  dec('d3',265,222,'Peranan?','Kawalan akses pengguna (RBAC): Admin, Kaunselor, Pelajar, Pelawat.'),
+  scr('m2',440,20,'Dashboard Pentadbir',`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${[1,2,3].map(()=>'<div class="tile" style="padding:3px"><b style="color:var(--navy);font-size:.66rem">—</b></div>').join('')}</div><div style="display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:5px">${[40,70,55,90,60,80].map(h=>`<i style="flex:1;height:${h}%;background:var(--teal);opacity:.7;border-radius:2px"></i>`).join('')}</div>`,'<b>Admin</b>KPI, carta, semua tempahan, pengguna, laporan','Dashboard pentadbir: KPI, carta, semua tempahan (tanpa rekod sulit), pengguna &amp; peranan, laporan, log, tetapan.','ok'),
+  scr('m3',440,240,'Dashboard Kaunselor',`<div style="font-size:.52rem;font-weight:800;color:var(--navy)">Sesi hari ini</div>${L(80)}${L(60)}<div style="font-size:.5rem;margin-top:4px">${I.lock} Rekod sesi sulit (disulitkan)</div>`,'<b>Kaunselor</b>Tempahan sendiri, jadual, rekod sulit','Dashboard kaunselor: permohonan AVIS, jadual &amp; slot, bantuan segera, rekod sesi sulit yang disulitkan.','ok'),
+  scr('m4',440,460,'Akses Terhad',`<div style="text-align:center;padding-top:8px"><div style="color:var(--coral)">${I.lock}</div><div style="font-size:.6rem;font-weight:800;color:var(--navy)">Akses Terhad</div>${B('Kembali ke Utama')}</div>`,'<b>Pelajar / Pelawat</b>Halaman pentadbir disekat','Pelajar dan pelawat yang cuba membuka halaman pentadbir melihat mesej Akses Terhad dengan pautan kembali.','bad'),
+  scr('m5',700,20,'Pengurusan Kandungan',`<div class="tile" style="padding:4px;font-size:.5rem">Halaman · Pengumuman · Program · Artikel · Galeri</div><div style="margin-top:5px">${L(80)}${L(60)}</div>${B(I.edit+' Simpan draf','o')}`,'<b>CMS</b>Cipta / sunting kandungan','Pengurusan kandungan tanpa kod: halaman, pengumuman, program, artikel, galeri (dengan kebenaran), pencapaian.'),
+  dec('d4',955,52,'Perlu kelulusan?','Bahan oleh bukan Super Admin boleh ditetapkan memerlukan semakan sebelum terbit (boleh dihidupkan/dimatikan dalam Tetapan).'),
+  scr('m7',1120,240,'Menunggu Semakan',`<span class="st m">Menunggu semakan</span>${L(80)}<div style="display:flex;gap:3px;margin-top:6px">${B('Terbit')}${B('Pulang','o')}</div>`,'<b>Semakan Super Admin</b>Terbit atau pulangkan dengan ulasan','Super Admin menyemak; boleh terbit atau pulangkan dengan ulasan. Versi direkod.'),
+  scr('m6',1120,20,'Diterbitkan',`<span class="st l">Diterbitkan</span>${L(85,'n')}${L(70)}<div class="cap" style="font-size:.5rem">Paparan di laman awam</div>`,'<b>Terbit</b>Kandungan dipaparkan di laman awam','Kandungan dipaparkan di laman awam serta-merta; log aktiviti direkod.','ok'),
+  scr('m8',1380,20,'Notifikasi Sistem',`<div style="display:flex;gap:5px;align-items:center"><span class="wib" style="color:var(--coral);border-color:var(--coral)">${I.bell}</span><b style="font-size:.56rem;color:var(--navy)">3 baharu</b></div>${['Tempahan diluluskan','Bahan menunggu semakan','Bantuan segera'].map(x=>`<div style="font-size:.5rem;border-bottom:1px solid var(--line);padding:2px 0">${x}</div>`).join('')}`,'<b>Notifikasi</b>Pengguna berkaitan dimaklumkan','Notifikasi sistem kepada pengguna berkaitan (loceng di header) — status tempahan, semakan kandungan, bantuan segera.','ok')
+ ],edges:[['m1','d3'],['d3','m2','Admin'],['d3','m3','Kaunselor'],['d3','m4','Pelajar / Pelawat','no'],['m2','m5','Urus kandungan'],['m3','m5'],['m5','d4','Hantar'],['d4','m6','Tidak'],['d4','m7','Ya','alt'],['m7','m6','Diluluskan'],['m6','m8','Maklum']]}
+};
+for(const id in LANES){const el=document.getElementById(id);
+  el.innerHTML=LANES[id].nodes.map(n=>n.type==='dec'?`<div class="dec" id="${n.id}" style="left:${n.x}px;top:${n.y}px" data-note="${n.note}|Keputusan"><span>${n.text}</span></div>`
+    :`<div class="scr ${n.cls}" id="${n.id}" style="left:${n.x}px;top:${n.y}px" data-note="${n.note}|${n.title}"><div class="sb"><span class="d"><i></i><i></i><i></i></span>${n.title}</div><div class="bd">${n.body}</div><div class="ft">${n.cap}</div></div>`).join('')}
+const EDGES=[...Object.values(LANES).flatMap(l=>l.edges),...['g1','g2','g3','g4','g5','g6','g7','g8'].map(g=>['g-hub',g,'','hub'])];
+
+/* ---------- susun atur papan ---------- */
+const frames=$$('.frame');const POSK='araucare_uicanvas_pos_v1';
+function autoLayout(){const X={0:0,1:600,2:1920,3:2700},G=60;const y={0:0,1:0,2:0,3:0};
+  frames.filter(f=>f.dataset.col!=='L').forEach(f=>{const c=f.dataset.col;f.style.left=X[c]+'px';f.style.top=y[c]+'px';y[c]+=f.offsetHeight+G});
+  let ly=Math.max(y[2],y[3]);frames.filter(f=>f.dataset.col==='L').forEach(f=>{f.style.left=X[2]+'px';f.style.top=ly+'px';ly+=f.offsetHeight+G})}
+function loadPos(){autoLayout();try{const p=JSON.parse(localStorage.getItem(POSK)||'{}');frames.forEach(f=>{if(p[f.id]){f.style.left=p[f.id][0]+'px';f.style.top=p[f.id][1]+'px'}})}catch(e){}}
+function savePos(){const p={};frames.forEach(f=>p[f.id]=[f.offsetLeft,f.offsetTop]);localStorage.setItem(POSK,JSON.stringify(p))}
+
+/* ---------- garisan penghubung ---------- */
+const svg=$('#edges');
+function rect(el){let x=0,y=0,e=el;while(e&&e!==world){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x,y,w:el.offsetWidth,h:el.offsetHeight}}
+function route(a,b,mode){const ac=[a.x+a.w/2,a.y+a.h/2],bc=[b.x+b.w/2,b.y+b.h/2];
+  if(mode==='under'){const yb=Math.max(a.y+a.h,b.y+b.h)+28;return[[ac[0],a.y+a.h],[ac[0],yb],[bc[0],yb],[bc[0],b.y+b.h]]}
+  if(b.x>=a.x+a.w+16){const x1=a.x+a.w,x2=b.x,m=(x1+x2)/2;return[[x1,ac[1]],[m,ac[1]],[m,bc[1]],[x2,bc[1]]]}
+  if(b.x+b.w<=a.x-16){const x1=a.x,x2=b.x+b.w,m=(x1+x2)/2;return[[x1,ac[1]],[m,ac[1]],[m,bc[1]],[x2,bc[1]]]}
+  if(b.y>=a.y+a.h){const y1=a.y+a.h,y2=b.y,m=(y1+y2)/2;return[[ac[0],y1],[ac[0],m],[bc[0],m],[bc[0],y2]]}
+  const y1=a.y,y2=b.y+b.h,m=(y1+y2)/2;return[[ac[0],y1],[ac[0],m],[bc[0],m],[bc[0],y2]]}
+function rounded(p,r=10){let d=`M${p[0][0]},${p[0][1]}`;for(let i=1;i<p.length-1;i++){const[a,b,c]=[p[i-1],p[i],p[i+1]];
+  const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);const rr=Math.min(r,l1/2,l2/2);if(rr<1){d+=` L${b[0]},${b[1]}`;continue}
+  const p1=[b[0]+(a[0]-b[0])*rr/l1,b[1]+(a[1]-b[1])*rr/l1],p2=[b[0]+(c[0]-b[0])*rr/l2,b[1]+(c[1]-b[1])*rr/l2];d+=` L${p1[0]},${p1[1]} Q${b[0]},${b[1]} ${p2[0]},${p2[1]}`}
+  const z=p[p.length-1];return d+` L${z[0]},${z[1]}`}
+function drawEdges(){let maxX=0,maxY=0;frames.forEach(f=>{maxX=Math.max(maxX,f.offsetLeft+f.offsetWidth);maxY=Math.max(maxY,f.offsetTop+f.offsetHeight)});
+  svg.setAttribute('width',maxX+200);svg.setAttribute('height',maxY+200);
+  const defs=svg.querySelector('defs').outerHTML;let out='';
+  EDGES.forEach(([f,t,label,cls='flow',mode])=>{const A=document.getElementById(f),Bn=document.getElementById(t);if(!A||!Bn)return;
+    const p=route(rect(A),rect(Bn),mode);const k=cls==='hub'?'hub':cls;
+    out+=`<path class="${k}" d="${rounded(p)}" marker-end="url(#mk-${k})"/>`;
+    if(label){let lx,ly,anc='middle';const segs=[];for(let i=0;i<p.length-1;i++)segs.push([p[i],p[i+1]]);
+      const hs=segs.filter(([a,b])=>Math.abs(a[1]-b[1])<1).sort((x,y)=>Math.abs(y[1][0]-y[0][0])-Math.abs(x[1][0]-x[0][0]));
+      if(hs.length&&Math.abs(hs[0][1][0]-hs[0][0][0])>=60){lx=(hs[0][0][0]+hs[0][1][0])/2;ly=hs[0][0][1]-7}
+      else{const vs=segs.filter(([a,b])=>Math.abs(a[0]-b[0])<1).sort((x,y)=>Math.abs(y[1][1]-y[0][1])-Math.abs(x[1][1]-x[0][1]))[0];lx=vs[0][0]+7;ly=(vs[0][1]+vs[1][1])/2+4;anc='start'}
+      out+=`<text x="${lx}" y="${ly}" text-anchor="${anc}" fill="${{no:'#C8463F',alt:'#B9790F'}[k]||'#0B2545'}">${label}</text>`}});
+  svg.innerHTML=defs+out}
+
+/* ---------- pan & zum ---------- */
+const vp=$('#vp');let S={x:30,y:30,k:.5};
+function apply(){world.style.transform=`translate(${S.x}px,${S.y}px) scale(${S.k})`;$('#zv').textContent=Math.round(S.k*100)+'%'}
+function zoomAt(f,cx,cy){const k=Math.min(2.5,Math.max(.08,S.k*f));S.x=cx-(cx-S.x)*k/S.k;S.y=cy-(cy-S.y)*k/S.k;S.k=k;apply()}
+function bounds(list=frames){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;list.forEach(f=>{x1=Math.min(x1,f.offsetLeft);y1=Math.min(y1,f.offsetTop);x2=Math.max(x2,f.offsetLeft+f.offsetWidth);y2=Math.max(y2,f.offsetTop+f.offsetHeight)});return{x1,y1,x2,y2}}
+function fitTo(list,pad=40,maxK=1){const b=bounds(list),W=vp.clientWidth,H=vp.clientHeight;const k=Math.min(maxK,(W-pad*2)/(b.x2-b.x1),(H-pad*2)/(b.y2-b.y1));
+  S.k=k;S.x=(W-(b.x2-b.x1)*k)/2-b.x1*k;S.y=Math.max(pad,(H-(b.y2-b.y1)*k)/2)-b.y1*k;apply()}
+function focusFrame(id){const f=document.getElementById(id);if(!f)return;const W=vp.clientWidth,H=vp.clientHeight;
+  const k=Math.min(1,(W-60)/f.offsetWidth,Math.max(.35,(H-60)/f.offsetHeight));S.k=k;S.x=(W-f.offsetWidth*k)/2-f.offsetLeft*k;S.y=30-f.offsetTop*k;apply();
+  frames.forEach(x=>x.classList.toggle('hl',x===f));setTimeout(()=>f.classList.remove('hl'),1600);$$('.nav a[data-f]').forEach(a=>a.classList.toggle('on',a.dataset.f===id));$('#jump').value=id}
+let drag=null,moved=0;
+vp.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==1)return;const fh=e.target.closest('.fh');
+  if(fh){const f=fh.parentElement;drag={type:'frame',f,sx:e.clientX,sy:e.clientY,ox:f.offsetLeft,oy:f.offsetTop}}
+  else if(e.target.closest('.go'))return;
+  else drag={type:'pan',sx:e.clientX,sy:e.clientY,ox:S.x,oy:S.y};
+  moved=0;vp.setPointerCapture(e.pointerId);vp.classList.add('drag')});
+vp.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+  if(drag.type==='pan'){S.x=drag.ox+dx;S.y=drag.oy+dy;apply()}else{drag.f.style.left=Math.round(drag.ox+dx/S.k)+'px';drag.f.style.top=Math.round(drag.oy+dy/S.k)+'px';drawEdges()}});
+vp.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;vp.classList.remove('drag');
+  if(d.type==='frame'&&moved>3)savePos();
+  if(moved<4){const n=e.target.closest('[data-note]');if(n)showNote(n)}});
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.0018),e.clientX-r.left,e.clientY-r.top);else{S.x-=e.deltaX;S.y-=e.deltaY;apply()}},{passive:false});
+document.addEventListener('click',e=>{const g=e.target.closest('.go');if(g){e.preventDefault();e.stopPropagation();focusFrame(g.dataset.go)}});
+
+/* ---------- inspektor ---------- */
+const insp=$('#insp');
+function homeInsp(){insp.innerHTML=`<div class="k">Inspektor</div><h3>Panduan kanvas</h3><p>Kanvas ini menterjemah <b>Website Design Reference Prompt</b> ARAU CARE kepada wireframe, sistem reka bentuk dan aliran pengguna.</p>
+  <ul><li><b>A</b> Standard reka bentuk → 00</li><li><b>B</b> Header &amp; navigasi → 02</li><li><b>C</b> Homepage → 03</li><li><b>D</b> Standard UI/UX → 05, 07, 08</li><li><b>E</b> Identiti visual → 01</li><li><b>F</b> Standard setiap halaman → 04</li><li><b>G</b> Fungsi profesional → 05, 06</li></ul>
+  <p>Klik mana-mana <span class="pin">B5</span> anotasi, kad, skrin atau keputusan untuk melihat spesifikasi di sini.</p>
+  <div class="tip"><kbd>Ctrl</kbd>+roda zum · roda scroll · seret latar pan · seret tajuk papan alih · <kbd>0</kbd> muat semua · <kbd>1</kbd>–<kbd>9</kbd> lompat papan · <kbd>A</kbd> anotasi</div>
+  <p class="cap" style="margin-top:12px">Inspirasi daripada prinsip Apple, Canva, Microsoft Education &amp; Headspace sahaja — tiada reka bentuk atau logo disalin. Maklumat rasmi diisi oleh UPBK.</p>`}
+function showNote(n){const [txt,ttl]=(n.dataset.note||'').split('|');const fr=n.closest('.frame');
+  $$('.flash').forEach(x=>x.classList.remove('flash'));void n.offsetWidth;n.classList.add('flash');
+  insp.innerHTML=`<div class="k">${fr?fr.dataset.code+' · '+fr.dataset.title:''}</div><h3>${ttl||'Butiran'}</h3><p>${txt}</p>${fr?`<p class="cap">Seksyen brief: <b>${fr.querySelector('.fh .sec').textContent}</b></p>`:''}<button onclick="homeInsp()" style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:600 .76rem var(--font);cursor:pointer">← Panduan</button>`;
+  document.body.classList.remove('noinsp');setTimeout(drawEdges,0)}
+
+/* ---------- navigasi & toolbar ---------- */
+const order=['f-brief','f-id','f-hdr','f-home','f-tpl','f-func','f-resp','f-ux','f-avis','f-search','f-prog','f-admin'];
+$('#nav').innerHTML=`<h4>Papan reka bentuk</h4>${order.map((id,i)=>{const f=document.getElementById(id);return `<a data-f="${id}"><i>${f.dataset.code}</i>${f.dataset.title}</a>`}).join('')}
+ <h4>Petunjuk</h4><div class="lgd"><s></s>Aliran utama</div><div class="lgd"><s style="border-top:2px dashed var(--coral)"></s>Ditolak / tidak</div><div class="lgd"><s style="border-top:2px dashed var(--amber)"></s>Alternatif</div><div class="lgd"><s style="border-color:var(--sage)"></s>Hubungan modul</div>
+ <div class="lgd"><span class="pin">B5</span>Anotasi spesifikasi</div><div class="lgd"><span style="display:inline-block;width:16px;height:16px;transform:rotate(45deg);background:var(--ambersoft);border:2px solid var(--amber);border-radius:3px;margin:0 5px"></span>Keputusan</div>
+ <div class="lgd"><span class="go">→ 05A</span>Pautan ke papan</div>`;
+$$('.nav a[data-f]').forEach(a=>a.onclick=()=>focusFrame(a.dataset.f));
+$('#jump').innerHTML='<option value="">Lompat ke papan…</option>'+order.map(id=>{const f=document.getElementById(id);return `<option value="${id}">${f.dataset.code} · ${f.dataset.title}</option>`}).join('');
+$('#jump').onchange=e=>e.target.value&&focusFrame(e.target.value);
+const ctr=()=>[vp.clientWidth/2,vp.clientHeight/2];
+$('#zi').onclick=()=>zoomAt(1.2,...ctr());$('#zo').onclick=()=>zoomAt(1/1.2,...ctr());$('#fit').onclick=()=>fitTo(frames);
+$('#pins').onclick=()=>document.body.classList.toggle('nopins');
+$('#relayout').onclick=()=>{localStorage.removeItem(POSK);autoLayout();drawEdges();fitTo(frames)};
+const relay=()=>setTimeout(()=>{drawEdges()},220);
+$('#tn').onclick=()=>{document.body.classList.toggle('nonav');relay()};$('#ti').onclick=()=>{document.body.classList.toggle('noinsp');relay()};
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='+'||e.key==='=')zoomAt(1.2,...ctr());else if(e.key==='-')zoomAt(1/1.2,...ctr());else if(e.key==='0')fitTo(frames);
+  else if(/^[1-9]$/.test(e.key)&&order[+e.key-1])focusFrame(order[+e.key-1]);else if(e.key.toLowerCase()==='a')document.body.classList.toggle('nopins')});
+window.addEventListener('resize',()=>apply());
+setTimeout(()=>$('#hint').style.opacity=0,6000);
+
+/* ---------- mula ---------- */
+function start(){loadPos();drawEdges();homeInsp();const h=location.hash.slice(1);if(h&&document.getElementById(h))focusFrame(h);else fitTo(frames.filter(f=>f.dataset.col!=='L'),30)}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start);
+</script>
+</body>
+</html>
