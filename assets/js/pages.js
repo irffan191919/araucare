@@ -66,7 +66,7 @@ route('/',{title:'Utama',render(el){
     <div><span class="tag">UPBK MRSM Arau · Student Wellbeing &amp; Guidance Hub</span>
       <div class="full">Arau Counseling, Awareness, Resilience &amp; Empowerment</div>
       <h1>ARAU CARE</h1><p class="lead"><b>Guiding Students, Empowering Futures.</b> Ruang selamat untuk mendapatkan bimbingan, menjaga kesejahteraan emosi dan merancang masa depan anda.</p>
-      <div class="btns mt"><a class="btn btn-p" href="#/avis">${ic('cal')} Tempah Sesi (AVIS)</a><a class="btn btn-o" href="#/emora" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)">${ic('smile')} Check-in EMORA</a></div></div>
+      <div class="btns mt"><a class="btn btn-p" href="#/avis">${ic('cal')} Tempah Sesi Kaunseling</a><a class="btn btn-o" href="#/emora" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)">${ic('smile')} Check-in EMORA</a></div></div>
     <div class="slider" aria-roledescription="carousel">${anns.length?anns.map((a,i)=>`<div class="slide ${i?'':'on'}">${a.image?`<img src="${a.image}" alt="">`:''}<div class="k">Pengumuman</div><h3>${esc(LV(a,"title"))}</h3><p>${esc(LV(a,"body"))}</p>${a.link?`<a class="btn btn-sm btn-p" href="${esc(a.link)}">${esc(LV(a,"linkText")||'Lihat')} →</a>`:''}</div>`).join(''):'<div class="slide on"><h3>Tiada pengumuman semasa</h3></div>'}
       <div class="sdots">${anns.map((a,i)=>`<button class="${i?'':'on'}" aria-label="Pengumuman ${i+1}" data-s="${i}"></button>`).join('')}</div></div>
   </div></section>
@@ -152,7 +152,7 @@ route('/emora',{title:'EMORA – Emotional Wellness Space',render(el,params){
    <div class="grid g2" style="align-items:start">
     <div class="card"><h2>${ic('heart')} Emotional Check-in</h2><p class="muted small">Bagaimana perasaan anda sekarang?</p>
       <div class="emos" id="emos">${EMOTIONS.map(e=>`<button class="emo" data-e="${e.k}" aria-pressed="false"><span class="e">${e.e}</span>${e.l}</button>`).join('')}</div>
-      <label class="f mt">Intensiti emosi: <b id="intv">3</b> / 5<input type="range" min="1" max="5" value="3" id="int"></label>
+      <label class="f mt"><span>Intensiti emosi: <b id="intv">3</b> / 5</span><input type="range" min="1" max="5" value="3" id="int"></label>
       <label class="f mt">Nota ringkas (pilihan)<textarea id="enote" rows="2" placeholder="Apa yang menyebabkan perasaan ini?"></textarea></label>
       <div class="btns mt"><button class="btn btn-p" id="saveEmo">${ic('check')} Simpan Check-in</button></div>
       ${u?'':`<div class="mt">${needLogin('Anda boleh mencuba check-in tanpa log masuk, tetapi rekod hanya disimpan selepas log masuk.')}</div>`}

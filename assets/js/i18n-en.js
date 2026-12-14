@@ -44,6 +44,13 @@ Log masuk ⇒ Log in
 UPBK MRSM Arau · Student Wellbeing & Guidance Hub ⇒ UPBK MRSM Arau · Student Wellbeing & Guidance Hub
 Ruang selamat untuk mendapatkan bimbingan, menjaga kesejahteraan emosi dan merancang masa depan anda. ⇒ A safe space to get guidance, look after your emotional wellbeing and plan your future.
 Tempah Sesi (AVIS) ⇒ Book a Session (AVIS)
+Tempah Sesi Kaunseling ⇒ Book a Counselling Session
+Tutup menu ⇒ Close menu
+Menu ⇒ Menu
+Cari halaman, bahan, program atau soalan… ⇒ Search pages, materials, programmes or questions…
+Soalan Lazim ⇒ FAQ
+Pautan pantas ⇒ Quick links
+Tiada hasil untuk ⇒ No results for
 Check-in EMORA ⇒ EMORA Check-in
 Pengumuman ⇒ Announcements
 Selamat Datang ke ARAU CARE ⇒ Welcome to ARAU CARE

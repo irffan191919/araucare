@@ -341,7 +341,9 @@ function renderHeader(path){
     <span class="langsw" role="group" aria-label="Bahasa / Language" data-notr><button data-lang="bm" class="${LANG==='bm'?'on':''}" aria-pressed="${LANG==='bm'}" title="Bahasa Malaysia">BM</button><button data-lang="en" class="${LANG==='en'?'on':''}" aria-pressed="${LANG==='en'}" title="English">EN</button></span></div></div>
   <div class="hdr"><div class="wrap">
     <a class="brand" href="#/"><span class="lg">${logoSVG()}</span><span><b>ARAU CARE</b><span>Student Wellbeing &amp; Guidance Hub · MRSM Arau</span></span></a>
-    <nav class="nav" id="nav" aria-label="Menu utama">${NAV.map(it=>it.items?`<div class="dd ${it.items.some(x=>isOn(x[0]))?'on':''}"><button aria-haspopup="true">${it.label} ▾</button><div class="menu">${it.items.map(x=>`<a href="${x[0]}"><span class="ic">${ic(x[2])}</span><span><b>${x[1]}</b>${x[3]?`<small>${x[3]}</small>`:''}</span></a>`).join('')}</div></div>`:`<a href="${it.href}" class="${isOn(it.href)&&(it.href!=='#/'||path==='/')?'on':''}">${it.label}</a>`).join('')}</nav>
+    <nav class="nav" id="nav" aria-label="Menu utama"><div class="nav-hd"><span class="brand"><span class="lg">${logoSVG(38)}</span><span><b>ARAU CARE</b></span></span><button class="iconbtn" data-hclose aria-label="Tutup menu">${ic('x')}</button></div>${NAV.map(it=>it.items?`<div class="dd ${it.items.some(x=>isOn(x[0]))?'on':''}"><button aria-haspopup="true">${it.label} ▾</button><div class="menu">${it.items.map(x=>`<a href="${x[0]}"><span class="ic">${ic(x[2])}</span><span><b>${x[1]}</b>${x[3]?`<small>${x[3]}</small>`:''}</span></a>`).join('')}</div></div>`:`<a href="${it.href}" class="${isOn(it.href)&&(it.href!=='#/'||path==='/')?'on':''}">${it.label}</a>`).join('')}
+      <div class="nav-ft">${!u||u.role==='pelajar'?`<a class="btn btn-p" href="#/avis">${ic('cal')} Tempah Sesi Kaunseling</a>`:''}${u?'':`<a class="btn btn-n" href="#/login">${ic('user')} Log Masuk</a>`}<button class="btn btn-d" data-hsos>${ic('phone')} Bantuan Segera</button></div></nav>
+    <div class="nav-ov" data-hclose></div>
     <div class="hdr-r">
       <button class="iconbtn" data-search aria-label="Carian (Ctrl+K)" title="Carian (Ctrl+K)">${ic('search')}</button>
       ${!u||u.role==='pelajar'?`<a class="btn btn-p btn-cta" href="#/avis">${ic('cal')}<span data-notr>${LANG==='en'?'Book <span class="xl">a Counselling</span> Session':'Tempah Sesi <span class="xl">Kaunseling</span>'}</span></a>`:''}
@@ -354,16 +356,33 @@ function renderHeader(path){
           ${can('docs',u)?`<a href="#/dokumentasi">${ic('file')} Dokumentasi Projek</a>`:''}
           <a href="#/akaun">${ic('lock')} Tukar Kata Laluan</a>
           <a href="#/logout">${ic('logout')} Log Keluar</a></div></div>`
-      :`<a class="btn btn-n btn-sm" href="#/login">${ic('user')} Log Masuk</a>`}
-      <button class="iconbtn hamb" data-hamb aria-label="Buka menu">${ic('menu')}</button>
+      :`<a class="btn btn-n btn-sm hdr-login" href="#/login">${ic('user')} Log Masuk</a>`}
+      <button class="iconbtn hamb" data-hamb aria-label="Buka menu" aria-expanded="false" aria-controls="nav">${ic('menu')}</button>
     </div></div></div>`;
   $$('.dd>button',$('#hdr')).forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.parentElement,o=d.classList.contains('open');$$('.dd.open').forEach(x=>x.classList.remove('open'));if(!o)d.classList.add('open')});
-  $('[data-hamb]')?.addEventListener('click',()=>document.body.classList.toggle('navopen'));
+  const hb=$('[data-hamb]');
+  const setNav=o=>{document.body.classList.toggle('navopen',o);hb.setAttribute('aria-expanded',o);hb.setAttribute('aria-label',o?'Tutup menu':'Buka menu');
+    if(o)setTimeout(()=>{const a=$('#nav .dd.on');if(a&&!$('#nav .dd.open'))a.classList.add('open');$('#nav [data-hclose]')?.focus()},0)};
+  hb.addEventListener('click',()=>setNav(!document.body.classList.contains('navopen')));
+  $$('[data-hclose]').forEach(b=>b.onclick=()=>{setNav(false);hb.focus()});
+  $$('#nav a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
+  $('[data-hsos]').onclick=()=>{setNav(false);openSOS()};
   $('[data-notif]')?.addEventListener('click',showNotifs);
   $('[data-search]').onclick=()=>window.openSearch&&openSearch();
   $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))$$('.dd.open').forEach(x=>x.classList.remove('open'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('navopen')){document.body.classList.remove('navopen');const h=$('[data-hamb]');if(h){h.setAttribute('aria-expanded','false');h.focus()}}});
+/* Mudah alih: jadual → kad (label lajur), menu dashboard boleh dilipat */
+function mobileEnhance(root){
+  $$('table.tbl:not([data-mk])',root).forEach(t=>{t.dataset.mk=1;const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(hs[i])td.setAttribute('data-label',hs[i]);else td.classList.add('nolabel')}))});
+  $$('.dnav:not([data-mk])',root).forEach(n=>{n.dataset.mk=1;const on=n.querySelector('a.on');
+    const b=document.createElement('button');b.type='button';b.className='dnav-t';b.setAttribute('aria-expanded','false');
+    b.innerHTML=`<span>${ic('menu')}</span><span class="l">${on?on.innerHTML:'Menu'}</span><span class="cv">▾</span>`;
+    b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};n.prepend(b)});
+}
+new MutationObserver(()=>{const m=$('#main');if(m)mobileEnhance(m)}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>8),{passive:true});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();window.openSearch&&openSearch()}});
 function showNotifs(){
@@ -373,6 +392,26 @@ function showNotifs(){
   const mark=ids=>{db.all('notifs').forEach(n=>{if(ids.includes(n.id)&&!n.readBy.includes(u.id))n.readBy.push(u.id)});db.save()};
   m.querySelectorAll('[data-nid]').forEach(a=>a.onclick=()=>{mark([a.dataset.nid]);closeModal();setTimeout(render,0)});
   m.querySelector('[data-all]')?.addEventListener('click',()=>{mark(list.map(n=>n.id));closeModal();render()});
+}
+/* ---------- carian portal (butang carian header, Ctrl+K atau /) ---------- */
+function openSearch(){
+  const strip=s=>String(s||'').replace(/[#*_>`\[\]()]/g,' ').replace(/\s+/g,' ').trim();
+  const idx=[];
+  NAV.forEach(g=>(g.items||[[g.href,g.label,'','']]).forEach(([h,l,,d])=>idx.push({g:'Halaman',h,t:T(l),s:d?T(d):''})));
+  [['#/privasi','Notis Privasi'],['#/login','Log Masuk']].forEach(([h,l])=>idx.push({g:'Halaman',h,t:T(l),s:''}));
+  (typeof published==='function'?published():[]).forEach(a=>idx.push({g:'Bahan Psikoedukasi',h:'#/artikel?id='+a.id,t:LV(a,'title'),s:strip(LV(a,'summary')||a.category)}));
+  db.all('programs').forEach(p=>idx.push({g:'Program & Aktiviti',h:'#/program',t:p.title,s:[fmtD(p.date),p.venue].filter(Boolean).join(' · ')}));
+  (db.d.pages.faq||[]).forEach(f=>idx.push({g:'Soalan Lazim',h:'#/perkhidmatan',t:LV(f,'title'),s:strip(LV(f,'body')).slice(0,110)}));
+  const m=modal(T('Carian'),`<label class="srch-in">${ic('search')}<input type="search" data-sq placeholder="${T('Cari halaman, bahan, program atau soalan…')}" aria-label="${T('Carian')}" autocomplete="off"></label><div data-sr></div>`);
+  const inp=m.querySelector('[data-sq]'),out=m.querySelector('[data-sr]');
+  const mk=(s,q)=>{const e=esc(s);if(!q)return e;const i=e.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?e:e.slice(0,i)+'<mark>'+e.slice(i,i+esc(q).length)+'</mark>'+e.slice(i+esc(q).length)};
+  const draw=()=>{const q=inp.value.trim();const ql=q.toLowerCase();
+    const r=q?idx.filter(x=>(x.t+' '+x.s).toLowerCase().includes(ql)).slice(0,30):idx.filter(x=>x.g==='Halaman').slice(0,8);
+    let last='';out.innerHTML=r.length?r.map(x=>{const h=x.g!==last?`<div class="srch-g">${T(q?x.g:'Pautan pantas')}</div>`:'';last=x.g;return h+`<a class="srch-r" href="${x.h}"><b>${mk(x.t,q)}</b>${x.s?`<span>${mk(x.s,q)}</span>`:''}</a>`}).join('')
+      :`<div class="empty small">${T('Tiada hasil untuk')} “${esc(q)}”.</div>`;
+    out.querySelectorAll('.srch-r').forEach(a=>a.onclick=()=>closeModal())};
+  inp.oninput=debounce(draw,120);draw();setTimeout(()=>inp.focus(),60);
+  inp.onkeydown=e=>{if(e.key==='Enter'){const a=out.querySelector('.srch-r');if(a){location.hash=a.getAttribute('href');closeModal()}}};
 }
 function renderFooter(){
   const S=db.S,so=S.social||{};
