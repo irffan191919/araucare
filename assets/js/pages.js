@@ -51,8 +51,8 @@ function userGroupsHTML(){const u=Auth.user(),g=userGroupOf(u);
   return `<section class="sec" style="padding-top:0"><div class="wrap"><div class="sh"><div><div class="k">Pengguna Portal</div><h2>Siapa yang menggunakan ARAU CARE?</h2></div></div>
   <div class="grid g3">${USER_GROUPS.map(G=>`<div class="card" style="${G.k===g?'border-color:var(--teal);box-shadow:0 0 0 2px var(--tealsoft)':''}">
     <div style="display:flex;gap:12px;align-items:center"><span class="ic-box">${ic(G.icon)}</span><div><h3 style="margin:0">${G.title}</h3>${G.k===g?'<span class="pill">Anda</span>':G.login?'<span class="pill gray">Perlu log masuk</span>':'<span class="pill sage">Tanpa log masuk</span>'}</div></div>
-    <p class="small muted">${G.desc}</p><ul class="small" style="padding-left:1.1em;margin:0 0 12px">${G.items.map(([h,l])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul>
-    ${G.k===g?'':G.login&&!u?`<a class="btn btn-o btn-sm" href="#/login">${ic('user')} Log masuk sebagai ${G.title}</a>`:''}</div>`).join('')}</div></div></section>`;
+    <p class="small muted" style="margin:12px 0 14px">${G.desc}</p>
+    ${G.k===g?`<a class="btn btn-o btn-sm" href="${G.items[0][0]}">${G.items[0][1]} →</a>`:G.login&&!u?`<a class="btn btn-o btn-sm" href="#/login">${ic('user')} Log masuk sebagai ${G.title}</a>`:''}</div>`).join('')}</div></div></section>`;
 }
 
 route('/',{title:'Utama',render(el){
@@ -64,7 +64,6 @@ route('/',{title:'Utama',render(el){
   el.innerHTML=`
   <section class="hero"><div class="wrap">
     <div><span class="tag">UPBK MRSM Arau · Student Wellbeing &amp; Guidance Hub</span>
-      <div class="full">Arau Counseling, Awareness, Resilience &amp; Empowerment</div>
       <h1>ARAU CARE</h1><p class="lead"><b>Guiding Students, Empowering Futures.</b> Ruang selamat untuk mendapatkan bimbingan, menjaga kesejahteraan emosi dan merancang masa depan anda.</p>
       <div class="btns mt"><a class="btn btn-p" href="#/avis">${ic('cal')} Tempah Sesi Kaunseling</a><a class="btn btn-o" href="#/emora" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)">${ic('smile')} Check-in EMORA</a></div></div>
     <div class="slider" aria-roledescription="carousel">${anns.length?anns.map((a,i)=>`<div class="slide ${i?'':'on'}">${a.image?`<img src="${a.image}" alt="">`:''}<div class="k">Pengumuman</div><h3>${esc(LV(a,"title"))}</h3><p>${esc(LV(a,"body"))}</p>${a.link?`<a class="btn btn-sm btn-p" href="${esc(a.link)}">${esc(LV(a,"linkText")||'Lihat')} →</a>`:''}</div>`).join(''):'<div class="slide on"><h3>Tiada pengumuman semasa</h3></div>'}
