@@ -221,14 +221,14 @@ function imgToDataURL(file,max=1100,q=.75){return new Promise((res,rej)=>{
   if(!file)return res('');if(!file.type.startsWith('image/'))return rej(new Error('Bukan fail gambar'));
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function fileToDataURL(file,maxKB=1500){return new Promise((res,rej)=>{if(!file)return res('');if(file.size>maxKB*1024)return rej(new Error(`Saiz fail melebihi ${maxKB} KB`));const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
-function placeholderImg(text,c1='#1D4E89',c2='#0E8C8A'){
+function placeholderImg(text,c1='#17365D',c2='#168C8C'){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><text x="400" y="235" font-family="Arial" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">${esc(text).slice(0,40)}</text></svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 
 /* ---------- carta (SVG) ---------- */
-const PAL=['#0E8C8A','#1D4E89','#8AA582','#C98A1E','#3866B0','#C8463F','#5F7F58','#14A3A0','#7a5ea8','#6E7884'];
-function barChart(data,{h=220,color='#0E8C8A',horizontal=false}={}){
+const PAL=['#168C8C','#17365D','#7FC4B8','#E8B95B','#3866B0','#C8463F','#5F7F58','#14A3A0','#7a5ea8','#6E7884'];
+function barChart(data,{h=220,color='#168C8C',horizontal=false}={}){
   if(!data.length||data.every(d=>!d.value))return '<div class="empty small">Tiada data untuk dipaparkan.</div>';
   const max=Math.max(...data.map(d=>d.value),1);
   if(horizontal){const rowH=30,W=560,L=170;const H=data.length*rowH+10;
@@ -237,7 +237,7 @@ function barChart(data,{h=220,color='#0E8C8A',horizontal=false}={}){
   return `<svg class="chart" viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid meet" role="img">${[0,.5,1].map(f=>`<line x1="30" x2="${W}" y1="${h-30-(h-50)*f}" y2="${h-30-(h-50)*f}" stroke="#E3E9EE"/><text x="24" y="${h-26-(h-50)*f}" text-anchor="end">${Math.round(max*f)}</text>`).join('')}
   ${data.map((d,i)=>{const bh=(h-50)*d.value/max,x=40+i*step+(step-bw)/2;return `<rect x="${x}" y="${h-30-bh}" width="${bw}" height="${Math.max(0,bh)}" rx="4" fill="${d.color||color}"><title>${esc(d.label)}: ${d.value}</title></rect>${d.value?`<text x="${x+bw/2}" y="${h-34-bh}" text-anchor="middle" style="font-weight:700;fill:#14243A">${d.value}</text>`:''}<text x="${x+bw/2}" y="${h-12}" text-anchor="middle">${esc(d.label).slice(0,8)}</text>`}).join('')}</svg>`;
 }
-function lineChart(data,{h=200,color='#0E8C8A',min=null,max=null,labels=true}={}){
+function lineChart(data,{h=200,color='#168C8C',min=null,max=null,labels=true}={}){
   if(!data.length)return '<div class="empty small">Tiada data untuk dipaparkan.</div>';
   const W=Math.max(320,data.length*44),lo=min??Math.min(...data.map(d=>d.value)),hi=max??Math.max(...data.map(d=>d.value),lo+1);
   const X=i=>40+(data.length===1?(W-60)/2:i*(W-60)/(data.length-1)),Y=v=>h-30-(h-50)*(v-lo)/(hi-lo||1);

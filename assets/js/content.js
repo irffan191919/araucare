@@ -47,7 +47,7 @@ const SELFCARE=['Minum air secukupnya','Tidur cukup malam tadi','Bergerak / bers
 /* ---------- RIASEC ---------- */
 const RIASEC_TYPES={
   R:{n:'Realistik (Pelaksana)',d:'Suka kerja praktikal, menggunakan alat, mesin, binaan dan aktiviti luar.',c:'#3866B0'},
-  I:{n:'Investigatif (Pemikir)',d:'Suka menyiasat, menganalisis, menyelesaikan masalah saintifik dan matematik.',c:'#0E8C8A'},
+  I:{n:'Investigatif (Pemikir)',d:'Suka menyiasat, menganalisis, menyelesaikan masalah saintifik dan matematik.',c:'#168C8C'},
   A:{n:'Artistik (Pencipta)',d:'Kreatif, ekspresif, suka seni, reka bentuk, penulisan dan muzik.',c:'#7a5ea8'},
   S:{n:'Sosial (Penolong)',d:'Suka membantu, mengajar, membimbing dan bekerja dengan orang.',c:'#C8463F'},
   E:{n:'Enterprising (Pemimpin)',d:'Suka memimpin, memujuk, berniaga dan mengambil risiko.',c:'#C98A1E'},

@@ -3,13 +3,14 @@
    Tema: navy blue, teal, putih, sage green
    ========================================================== */
 :root{
-  --navy:#0B2545;--navy2:#13315C;--navy3:#1D4E89;
-  --teal:#0E8C8A;--teal2:#14A3A0;--tealsoft:#E2F3F2;
-  --sage:#8AA582;--sage2:#5F7F58;--sagesoft:#EEF4EC;
-  --bg:#F6F8F9;--card:#fff;--ink:#14243A;--muted:#5D6C7D;--line:#DCE4EA;
-  --coral:#C8463F;--coralsoft:#FCECEA;--amber:#B9790F;--ambersoft:#FDF4E3;
+  --navy:#17365D;--navy2:#102A4A;--navy3:#22507F;
+  --teal:#127474;--teal-b:#168C8C;--teal2:#168C8C;--tealsoft:#DCEFEB;
+  --sage:#168C8C;--sage2:#127474;--sagesoft:#DCEFEB;--mint:#DCEFEB;
+  --gold:#E8B95B;--goldsoft:#FBF1DC;
+  --bg:#F4F7F6;--card:#fff;--ink:#16283D;--muted:#566876;--line:#D8E3E0;
+  --coral:#C8463F;--coralsoft:#FCECEA;--amber:#8A6210;--ambersoft:#FBF1DC;
   --blue:#3866B0;--bluesoft:#E8EFFA;--green:#23895A;--greensoft:#E4F4EC;--gray:#6E7884;--graysoft:#EEF0F2;
-  --r:14px;--shadow:0 1px 2px rgba(11,37,69,.05),0 8px 24px rgba(11,37,69,.07);
+  --r:14px;--shadow:0 1px 2px rgba(23,54,93,.05),0 8px 24px rgba(23,54,93,.07);
   --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --fs:16px;
 }
@@ -622,3 +623,99 @@ body.scrolled .hdr{box-shadow:0 6px 18px rgba(11,37,69,.08)}
 @media (max-width:640px){.hdr .brand .lg img{height:40px!important}}
 @media (max-width:380px){.hdr .brand .lg img{height:36px!important}}
 .brand b{white-space:nowrap}
+
+/* ==========================================================
+   TEMA WARNA — Navy #17365D · Teal #168C8C · Krim #F4F7F6 · Mint #DCEFEB · Emas #E8B95B · Putih
+   (teks/butang guna teal #127474 supaya kontras tulisan ≥ 4.5:1)
+   ========================================================== */
+a:hover{color:#0E5F5F}
+.btn-p:hover{background:#0E5F5F}
+.btn-o:hover{background:var(--mint);border-color:#BFE0D9}
+.btn-g:hover{background:var(--mint)}
+.card.click:hover{border-color:var(--teal-b);box-shadow:0 10px 28px rgba(22,140,140,.12)}
+.note{border:1px solid #EED8A6;border-left:4px solid var(--gold);color:#5E430B}
+.note.info{border-left-color:var(--blue)}.note.ok{border-left-color:var(--green)}.note.red{border-left-color:var(--coral)}
+.qa .ic,.ic-box{background:var(--mint);color:var(--teal-b)}
+.qa.sage .ic{background:var(--mint);color:var(--teal)}
+.qa.navy .ic{background:#E3EAF3;color:var(--navy)}
+.sh .k{color:var(--teal)}
+.chip:hover{border-color:var(--teal-b)}
+.emo:hover{border-color:var(--teal-b)}
+.emo.on{border-color:var(--teal-b);background:var(--mint)}
+.quote{border-left-color:var(--gold)}
+.dnav a.on,.toc a:hover{background:var(--mint);color:var(--teal)}
+.kpi{border-top:3px solid var(--mint)}
+.pcard .thumb{background:linear-gradient(135deg,var(--navy),var(--teal-b))}
+.gi .im{background:linear-gradient(135deg,var(--teal-b),var(--navy3))}
+.bcirc{background:radial-gradient(circle at 35% 35%,#EAF6F3,var(--teal-b));box-shadow:0 0 0 14px rgba(22,140,140,.12)}
+.chk-list label.done{background:var(--mint)}
+.tbl tr:hover td{background:#F7FBFA}
+
+/* bahagian berselang: mint */
+.sec.alt{background:var(--mint);border-color:#C9E3DD}
+
+/* jalur atas, header & navigasi: navy */
+.strip{background:#0F2743;color:#D3DEEA}
+.hdr{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
+body.scrolled .hdr{box-shadow:0 6px 18px rgba(15,39,67,.28)}
+.hdr .brand,.hdr .brand b{color:#fff}
+.nav>a,.nav>.dd>button{color:rgba(255,255,255,.88)}
+.nav>a:hover,.nav>.dd>button:hover{background:rgba(255,255,255,.10);color:#fff}
+.nav>a.on,.nav>.dd.on>button{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.hdr .iconbtn,.hdr .userbtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.hdr .iconbtn:hover,.hdr .userbtn:hover{background:rgba(255,255,255,.16)}
+.hdr .av{background:var(--teal-b)}
+.hdr .btn-n{background:#fff;color:var(--navy)}
+.hdr .btn-n:hover{background:var(--mint)}
+.dd .menu a .ic{background:var(--mint);color:var(--teal-b)}
+.dd .menu a:hover{background:#F2F8F7}
+
+/* hero & tajuk halaman */
+.hero{background:linear-gradient(120deg,#17365D 0%,#1C4470 55%,#168C8C 135%)}
+.hero:after{background:radial-gradient(circle,rgba(232,185,91,.22),transparent 70%)}
+.hero .tag{border-color:rgba(232,185,91,.55);background:rgba(232,185,91,.12)}
+.hero p.lead,.slide p,.phead p{color:#DCE6F0}
+.slide .k,.hero .full{color:var(--mint)}
+.phead{background:linear-gradient(120deg,#17365D 0%,#1C4470 65%,#168C8C 140%)}
+.phead.emora{background:linear-gradient(120deg,#135E66 0%,#157A7C 60%,#168C8C 120%)}
+.phead .crumb,.phead .crumb a{color:#C5D5E6}
+
+/* footer: navy dengan sentuhan emas */
+.ftr{background:var(--navy);color:#D3DEEA;border-top:4px solid var(--gold)}
+.ftr a{color:#D3DEEA}.ftr a:hover{color:#fff}
+.ftr h4{color:var(--gold)}
+.ftr .bot{background:#0F2743;color:#A9BCD0;border-top:0}
+.ftr .bot a{color:#A9BCD0!important}
+
+/* menu laci telefon/tablet: navy */
+@media (max-width:1080px){
+  .nav{background:var(--navy);box-shadow:-16px 0 40px rgba(0,0,0,.3)}
+  .nav-hd{background:var(--navy);border-bottom-color:rgba(255,255,255,.12)}
+  .nav-hd .brand b{color:#fff}
+  .nav>.dd.open>button{background:rgba(255,255,255,.08)}
+  .nav .dd .menu a,.nav .dd .menu a b{color:#fff}
+  .nav .dd .menu a small{color:rgba(255,255,255,.7)}
+  .nav .dd .menu a:hover{background:rgba(255,255,255,.08)}
+  .nav .dd .menu a .ic{background:rgba(220,239,235,.14);color:var(--mint)}
+  .nav-ft{border-top-color:rgba(255,255,255,.12)}
+  .nav-ft .btn-n{background:#fff;color:var(--navy)}
+  .nav-ov{background:rgba(10,25,45,.55)}
+  .dnav-t{background:var(--mint);color:var(--teal)}
+}
+.hdr .wrap>.brand{margin-right:10px}
+.hdr :focus-visible{outline-color:var(--gold)}
+@media (max-width:1080px){.nav>a.on,.nav>.dd.on>button{box-shadow:inset 3px 0 0 var(--gold)}}
+.hdr .brand{flex:none}
+@media (max-width:1560px){.hdr-r:has(.btn-cta) .userbtn .hide-m{display:none}.hdr-r:has(.btn-cta) .userbtn{padding:4px}}
+@media (min-width:1081px) and (max-width:1200px){.nav>a,.nav>.dd>button{padding:9px 8px;font-size:.85rem}.hdr .wrap{gap:12px}}
+@media (max-width:640px){
+  .hdr .brand{flex:0 1 auto;min-width:0}
+  .hdr-r:has(.userbtn) .iconbtn,.hdr-r:has(.userbtn) .userbtn{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}
+}
+@media (max-width:420px){
+  .hdr-r:has(.userbtn){gap:5px}
+  .hdr .wrap:has(.userbtn) .brand b{font-size:.9rem}
+}
+@media (max-width:374px){
+  .hdr .wrap:has(.userbtn) .brand>span:not(.lg){display:none}
+}
