@@ -320,8 +320,8 @@ function crud(el,cfg){
 
 /* ---------- komponen tata letak ---------- */
 function logoSVG(size=44){
-  if(db.S.logo)return `<img src="${db.S.logo}" alt="Logo ARAU CARE" width="${size}" height="${size}">`;
-  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-label="Logo ARAU CARE"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2545"/><stop offset="1" stop-color="#1D4E89"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14A3A0"/><stop offset="1" stop-color="#8AA582"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lgA)"/><path d="M24 36s-11-6.6-11-14.2A6 6 0 0 1 24 18.4a6 6 0 0 1 11 3.4C35 29.4 24 36 24 36z" fill="url(#lgB)"/><path d="M24 15c2.5-4 7-5 9.5-4.5-.5 3.5-3.5 6.5-9.5 6.5" fill="#8AA582"/><circle cx="24" cy="25" r="3.2" fill="#fff"/></svg>`;
+  const src=db.S.logo||'assets/img/logo-mrsm.png';
+  return `<img src="${src}" alt="Logo MRSM" height="${size}" style="height:${size}px;width:auto">`;
 }
 const NAV=[
   {href:'#/',label:'Utama'},

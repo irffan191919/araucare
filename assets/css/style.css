@@ -614,3 +614,11 @@ body.scrolled .hdr{box-shadow:0 6px 18px rgba(11,37,69,.08)}
   .grid.g4>.qa{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 8px}
   .grid.g4>.qa b{font-size:.86rem;overflow-wrap:anywhere}
 }
+/* logo MRSM (tidak segi empat sama) */
+.brand .lg{width:auto!important;height:auto!important;display:flex;align-items:center}
+.brand .lg img{width:auto!important;height:46px!important;border-radius:0;object-fit:contain}
+.nav-hd .brand .lg img{height:40px!important}
+.ftr .brand .lg img{height:44px!important}
+@media (max-width:640px){.hdr .brand .lg img{height:40px!important}}
+@media (max-width:380px){.hdr .brand .lg img{height:36px!important}}
+.brand b{white-space:nowrap}

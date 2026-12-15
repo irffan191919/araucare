@@ -474,7 +474,7 @@ route('/hubungi',{title:'Hubungi Kami',render(el){
 route('/login',{title:'Log Masuk',render(el){
   const u=Auth.user();if(u){location.replace(Auth.home(u));return}
   el.innerHTML=`<div class="wrap sec" style="max-width:980px"><div class="grid g2" style="align-items:start">
-   <div class="card"><div class="tc"><span style="display:inline-block">${logoSVG(56)}</span><h2 class="mt">Log Masuk ARAU CARE</h2><p class="small muted">Untuk pelajar, kaunselor dan pentadbir UPBK.</p></div>
+   <div class="card"><div class="tc"><span style="display:inline-block">${logoSVG(84)}</span><h2 class="mt">Log Masuk ARAU CARE</h2><p class="small muted">Untuk pelajar, kaunselor dan pentadbir UPBK.</p></div>
     <form class="form" id="lf"><label class="f"><span class="req">ID Pengguna</span><input name="u" autocomplete="username" required></label><label class="f"><span class="req">Kata Laluan</span><input type="password" name="p" autocomplete="current-password" required></label>
     <label class="chk"><input type="checkbox" id="showp"> Tunjuk kata laluan</label><div id="lerr" class="err-msg" role="alert"></div><button class="btn btn-n">${ic('lock')} Log Masuk</button>
     <a href="#" id="forgot" class="small tc">Lupa kata laluan?</a></form></div>
